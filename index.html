@@ -1,0 +1,3779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e8739a">
+<title>拼豆工坊</title>
+<style>
+/* ============================================
+   设计系统 — OKLCH 色彩 · 马卡龙粉 · 4pt 间距
+   ============================================ */
+:root {
+  /* 安全区 — iPhone 刘海/底部横条 / 平板边框 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  /* 主品牌色 — 马卡龙粉，拼豆糖果质感 */
+  --c-primary: oklch(65% 0.16 350);
+  --c-primary-light: oklch(90% 0.05 350);
+  --c-primary-dark: oklch(50% 0.15 350);
+  --c-primary-bg: oklch(96% 0.02 350);
+
+  /* 中性色 — 暖灰偏粉 */
+  --n-50:  oklch(98% 0.005 350);
+  --n-100: oklch(96% 0.008 350);
+  --n-200: oklch(92% 0.010 350);
+  --n-300: oklch(86% 0.012 350);
+  --n-400: oklch(72% 0.012 350);
+  --n-500: oklch(58% 0.012 350);
+  --n-600: oklch(45% 0.012 350);
+  --n-700: oklch(35% 0.010 350);
+  --n-800: oklch(25% 0.008 350);
+  --n-900: oklch(18% 0.006 350);
+
+  /* 语义色 — 拼豆状态 */
+  --s-need:    oklch(60% 0.13 145);   /* 库存充足-绿 */
+  --s-need-bg: oklch(90% 0.05 145);
+  --s-warn:    oklch(72% 0.15 75);    /* 库存不足-黄 */
+  --s-warn-bg: oklch(92% 0.07 75);
+  --s-lack:    oklch(62% 0.19 28);    /* 缺色-红 */
+  --s-lack-bg: oklch(90% 0.06 28);
+  --s-done:    oklch(55% 0.13 260);   /* 已完成-蓝 */
+  --s-done-bg: oklch(90% 0.05 260);
+
+  --c-success: oklch(60% 0.13 145);
+  --c-danger:  oklch(55% 0.18 28);
+  --c-info:    oklch(55% 0.12 240);
+
+  /* 间距 — 4pt 基准 */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
+  --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --sp-7: 48px; --sp-8: 64px;
+
+  /* 圆角 */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px; --r-full: 999px;
+
+  /* 阴影 */
+  --sh-sm: 0 1px 2px oklch(20% 0.01 350 / 0.06);
+  --sh-md: 0 2px 8px oklch(20% 0.01 350 / 0.08), 0 1px 2px oklch(20% 0.01 350 / 0.04);
+  --sh-lg: 0 8px 24px oklch(20% 0.01 350 / 0.12);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 250ms;
+  --dur-slow: 400ms;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+*:focus { outline: none; }
+*:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--n-50);
+  color: var(--n-800);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+/* 数字等宽 */
+.numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; font-size: inherit; }
+
+/* ============================================
+   响应式导航骨架 — 移动顶/底栏 · 桌面左侧栏
+   ============================================ */
+.nav-shell { display: contents; }
+
+.nav-top {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: calc(56px + var(--safe-top));
+  padding: var(--safe-top) var(--sp-4) 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid var(--n-200);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  z-index: 200;
+}
+.nav-top .brand {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-weight: 700; font-size: 17px; color: var(--n-900);
+}
+.nav-top .brand-logo {
+  width: 30px; height: 30px; border-radius: var(--r-sm);
+  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-dark));
+  display: grid; place-items: center; color: #fff;
+}
+.nav-top .nav-actions { margin-left: auto; display: flex; gap: var(--sp-2); align-items: center; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: var(--r-full);
+  display: grid; place-items: center; color: var(--n-600);
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-fast);
+}
+.icon-btn:active { background: var(--n-200); }
+
+.app-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(62px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-top: 1px solid var(--n-200);
+  display: flex;
+  z-index: 200;
+}
+.nav-item {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px;
+  color: var(--n-400);
+  font-size: 11px; font-weight: 500;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-fast);
+}
+.nav-item svg { width: 23px; height: 23px; }
+.nav-item.active { color: var(--c-primary); font-weight: 600; }
+.nav-item.active::before {
+  content: '';
+  position: absolute; top: 0;
+  width: 24px; height: 3px;
+  background: var(--c-primary);
+  border-radius: 0 0 var(--r-full) var(--r-full);
+}
+
+/* 页面容器 */
+.page {
+  display: none;
+  padding: calc(64px + var(--safe-top)) var(--sp-4) calc(74px + var(--safe-bottom));
+  animation: pageIn var(--dur-mid) var(--ease-out);
+}
+.page.active { display: block; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page { animation: none; }
+}
+
+/* 桌面端 ≥1024px：左侧栏 */
+@media (min-width: 1024px) {
+  .nav-shell {
+    display: block;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 240px;
+    background: #fff;
+    border-right: 1px solid var(--n-200);
+    padding: var(--sp-5) var(--sp-4);
+    z-index: 200;
+  }
+  .nav-top {
+    position: static;
+    height: auto;
+    padding: 0 0 var(--sp-5);
+    background: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-bottom: 1px solid var(--n-200);
+    margin-bottom: var(--sp-4);
+  }
+  .nav-top .nav-actions { display: none; }
+  .app-nav {
+    position: static;
+    height: auto;
+    padding: 0;
+    background: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-top: none;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  .nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    font-size: 15px;
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    height: 44px;
+  }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item.active { background: var(--c-primary-bg); }
+  .nav-item.active::before {
+    top: 50%; left: 0;
+    transform: translateY(-50%);
+    width: 3px; height: 24px;
+    border-radius: 0 var(--r-full) var(--r-full) 0;
+  }
+  .page {
+    margin-left: 240px;
+    padding: var(--sp-6) var(--sp-7);
+    max-width: 1100px;
+  }
+}
+
+/* ============================================
+   通用组件
+   ============================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: 15px; font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast), background var(--dur-fast), opacity var(--dur-fast);
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 18px; height: 18px; }
+.btn-primary { background: var(--c-primary); color: #fff; }
+.btn-primary:active { background: var(--c-primary-dark); }
+.btn-secondary { background: var(--n-100); color: var(--n-700); border: 1px solid var(--n-200); }
+.btn-danger { background: var(--c-danger); color: #fff; }
+.btn-ghost { background: transparent; color: var(--c-primary); }
+.btn-block { display: flex; width: 100%; }
+.btn-lg { min-height: 52px; font-size: 16px; padding: 0 var(--sp-5); }
+.btn-sm { min-height: 36px; font-size: 13px; padding: 0 var(--sp-3); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* 模态框 */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: oklch(20% 0.01 350 / 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 2000;
+  padding: var(--sp-4);
+  overflow-y: auto;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: var(--r-lg);
+  margin: auto;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--sh-lg);
+  animation: modalIn var(--dur-mid) var(--ease-out);
+  overflow: hidden;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header {
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--n-200);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: 17px; font-weight: 700; color: var(--n-900); }
+.modal-body { padding: var(--sp-5); max-height: 65vh; overflow-y: auto; }
+.modal-footer {
+  padding: var(--sp-3) var(--sp-5) calc(var(--sp-4) + var(--safe-bottom));
+  border-top: 1px solid var(--n-200);
+  display: flex; gap: var(--sp-3);
+}
+
+/* 表单 */
+.field { margin-bottom: var(--sp-4); }
+.field-label {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--n-600); margin-bottom: var(--sp-2);
+}
+.input, .textarea, .select {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 2px solid var(--n-200);
+  border-radius: var(--r-md);
+  background: #fff;
+  color: var(--n-900);
+  transition: border-color var(--dur-fast);
+  -webkit-appearance: none;
+}
+.input:focus, .textarea:focus, .select:focus { border-color: var(--c-primary); }
+.textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+
+/* Toast */
+#toastContainer {
+  position: fixed;
+  top: calc(70px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3000;
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  pointer-events: none;
+  width: max-content; max-width: 90vw;
+}
+.toast {
+  background: var(--n-900);
+  color: #fff;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: 14px; font-weight: 500;
+  box-shadow: var(--sh-lg);
+  animation: toastIn var(--dur-fast) var(--ease-out);
+}
+.toast.success { background: var(--c-success); }
+.toast.error { background: var(--c-danger); }
+.toast.warn { background: #d97706; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 卡片 */
+.card {
+  background: #fff;
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--sh-sm);
+  border: 1px solid var(--n-200);
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-5);
+  color: var(--n-400);
+}
+.empty-state svg { width: 56px; height: 56px; margin-bottom: var(--sp-3); opacity: 0.5; }
+.empty-state .empty-title { font-size: 16px; font-weight: 600; color: var(--n-600); margin-bottom: var(--sp-1); }
+.empty-state .empty-desc { font-size: 13px; }
+
+/* 页面标题 */
+.page-title {
+  font-size: 24px; font-weight: 800; color: var(--n-900);
+  margin-bottom: var(--sp-1);
+}
+.page-subtitle { font-size: 14px; color: var(--n-500); margin-bottom: var(--sp-5); }
+
+/* 区块标题 */
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: var(--sp-5) 0 var(--sp-3);
+}
+.section-head h2 { font-size: 16px; font-weight: 700; color: var(--n-800); }
+
+/* 统计芯片 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.stat-card {
+  background: #fff;
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  border: 1px solid var(--n-200);
+  border-left: 4px solid var(--c-primary);
+  box-shadow: var(--sh-sm);
+}
+.stat-card .stat-num { font-size: 26px; font-weight: 800; color: var(--n-900); line-height: 1.1; }
+.stat-card .stat-label { font-size: 12px; color: var(--n-500); margin-top: var(--sp-1); }
+@media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* 列表行 */
+.list-row {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: #fff;
+  border-bottom: 1px solid var(--n-100);
+}
+.list-row:last-child { border-bottom: none; }
+.list-row:active { background: var(--n-50); }
+
+/* 颜色圆点 */
+.color-dot {
+  width: 28px; height: 28px;
+  border-radius: var(--r-full);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--n-200);
+  flex-shrink: 0;
+}
+.color-dot-sm { width: 18px; height: 18px; border-width: 1.5px; }
+
+/* 徽章 */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-full);
+  font-size: 11px; font-weight: 600;
+}
+.badge-need { background: var(--s-need-bg); color: var(--s-need); }
+.badge-warn { background: var(--s-warn-bg); color: #b45309; }
+.badge-lack { background: var(--s-lack-bg); color: var(--s-lack); }
+.badge-done { background: var(--s-done-bg); color: var(--s-done); }
+.badge-info { background: var(--c-primary-bg); color: var(--c-primary-dark); }
+
+/* 工具栏（画布/拼装） */
+.toolbar {
+  display: flex; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-2);
+  background: #fff;
+  border-radius: var(--r-md);
+  border: 1px solid var(--n-200);
+}
+.tool-btn {
+  width: 40px; height: 40px;
+  border-radius: var(--r-md);
+  display: grid; place-items: center;
+  color: var(--n-600);
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.tool-btn svg { width: 20px; height: 20px; }
+.tool-btn:active { background: var(--n-100); }
+.tool-btn.active { background: var(--c-primary); color: #fff; }
+
+/* 画布容器 */
+.canvas-wrap {
+  position: relative;
+  background:
+    linear-gradient(45deg, var(--n-100) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--n-100) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--n-100) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--n-100) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  display: grid; place-items: center;
+  min-height: 200px;
+  border: 1px solid var(--n-200);
+}
+canvas { display: block; touch-action: none; image-rendering: pixelated; max-width: 100%; }
+
+/* 色号列表项 */
+.swatch-item {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3);
+  background: #fff;
+  border-radius: var(--r-md);
+  border: 1px solid var(--n-200);
+  -webkit-tap-highlight-color: transparent;
+}
+.swatch-item:active { background: var(--n-50); }
+
+/* 段选器 */
+.seg {
+  display: flex;
+  background: var(--n-100);
+  border-radius: var(--r-md);
+  padding: 3px;
+  gap: 3px;
+}
+.seg-btn {
+  flex: 1;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 600;
+  color: var(--n-500);
+  text-align: center;
+  transition: all var(--dur-fast);
+}
+.seg-btn.active { background: #fff; color: var(--c-primary-dark); box-shadow: var(--sh-sm); }
+
+/* 尺寸预设网格 */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+}
+.preset-btn {
+  padding: var(--sp-3);
+  border: 2px solid var(--n-200);
+  border-radius: var(--r-md);
+  background: #fff;
+  text-align: center;
+  font-size: 14px; font-weight: 600;
+  color: var(--n-700);
+  transition: all var(--dur-fast);
+}
+.preset-btn.active { border-color: var(--c-primary); background: var(--c-primary-bg); color: var(--c-primary-dark); }
+.preset-btn small { display: block; font-size: 11px; font-weight: 400; color: var(--n-400); margin-top: 2px; }
+
+/* 图纸网格缩略 */
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+@media (min-width: 640px) { .pattern-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .pattern-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.pattern-card {
+  background: #fff;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--n-200);
+  overflow: hidden;
+  box-shadow: var(--sh-sm);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast);
+}
+.pattern-card:active { transform: scale(0.98); }
+.pattern-card .thumb {
+  aspect-ratio: 1;
+  background: var(--n-100);
+  display: grid; place-items: center;
+}
+.pattern-card .thumb canvas, .pattern-card .thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pattern-card .meta { padding: var(--sp-3); }
+.pattern-card .meta .name { font-size: 14px; font-weight: 600; color: var(--n-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pattern-card .meta .info { font-size: 12px; color: var(--n-500); margin-top: 2px; }
+
+/* 悬浮操作按钮 */
+.fab {
+  position: fixed;
+  right: var(--sp-4);
+  bottom: calc(78px + var(--safe-bottom));
+  width: 56px; height: 56px;
+  border-radius: var(--r-full);
+  background: var(--c-primary);
+  color: #fff;
+  display: grid; place-items: center;
+  box-shadow: var(--sh-lg);
+  z-index: 150;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast);
+}
+.fab:active { transform: scale(0.92); background: var(--c-primary-dark); }
+.fab svg { width: 26px; height: 26px; }
+@media (min-width: 1024px) { .fab { display: none; } }
+
+/* 隐藏滚动条但可滚 */
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* 色号调色板 */
+.palette {
+  display: flex; gap: 6px; padding: var(--sp-2);
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.palette::-webkit-scrollbar { display: none; }
+.palette-swatch {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--n-200);
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+.palette-swatch.selected { box-shadow: 0 0 0 2px var(--c-primary); }
+.palette-swatch.selected::after {
+  content: ''; position: absolute; inset: 0;
+  border: 2px solid #fff; border-radius: var(--r-sm);
+}
+
+/* 用量清单条 */
+.usage-bar {
+  height: 8px; background: var(--n-100); border-radius: var(--r-full); overflow: hidden;
+}
+.usage-bar > div { height: 100%; background: var(--c-primary); border-radius: var(--r-full); }
+
+.text-muted { color: var(--n-500); }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 12px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: var(--sp-2); }
+.gap-3 { gap: var(--sp-3); }
+.mt-2 { margin-top: var(--sp-2); }
+.mt-3 { margin-top: var(--sp-3); }
+.mt-4 { margin-top: var(--sp-4); }
+.mb-3 { margin-bottom: var(--sp-3); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     导航骨架
+     ============================================ -->
+<div class="nav-shell">
+  <header class="nav-top">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/>
+          <circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/>
+          <circle cx="12" cy="12" r="2.5"/>
+        </svg>
+      </div>
+      <span>拼豆工坊</span>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="openSearchModal()" title="搜索">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="app-nav">
+    <button class="nav-item active" data-page="inventory" onclick="switchPage('inventory')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><path d="M3 8h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/><path d="M10 12h4"/></svg>
+      <span>库存</span>
+    </button>
+    <button class="nav-item" data-page="patterns" onclick="switchPage('patterns')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      <span>图纸</span>
+    </button>
+    <button class="nav-item" data-page="works" onclick="switchPage('works')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5L7 22"/></svg>
+      <span>作品</span>
+    </button>
+    <button class="nav-item" data-page="me" onclick="switchPage('me')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============================================
+     页面：库存
+     ============================================ -->
+<div class="page active" id="page-inventory">
+  <h1 class="page-title">豆仓库存</h1>
+  <p class="page-subtitle" id="inventorySubtitle">管理你的拼豆材料</p>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num numeric" id="statColors">0</div><div class="stat-label">色号种类</div></div>
+    <div class="stat-card"><div class="stat-num numeric" id="statTotal">0</div><div class="stat-label">豆子总数</div></div>
+    <div class="stat-card"><div class="stat-num numeric" id="statLow">0</div><div class="stat-label">库存不足</div></div>
+    <div class="stat-card"><div class="stat-num numeric" id="statBrands">0</div><div class="stat-label">品牌数</div></div>
+  </div>
+
+  <div class="seg mb-3" id="inventoryBrandSeg"></div>
+
+  <div id="inventoryList"></div>
+</div>
+
+<!-- ============================================
+     页面：图纸
+     ============================================ -->
+<div class="page" id="page-patterns">
+  <h1 class="page-title">我的图纸</h1>
+  <p class="page-subtitle">识别 · 创作 · 拼装</p>
+
+  <div class="pattern-grid" id="patternGrid"></div>
+  <div id="patternEmpty"></div>
+</div>
+
+<!-- ============================================
+     页面：作品
+     ============================================ -->
+<div class="page" id="page-works">
+  <h1 class="page-title">作品归档</h1>
+  <p class="page-subtitle">完成的拼豆作品</p>
+  <div class="pattern-grid" id="worksGrid"></div>
+  <div id="worksEmpty"></div>
+</div>
+
+<!-- ============================================
+     页面：我的
+     ============================================ -->
+<div class="page" id="page-me">
+  <h1 class="page-title">我的</h1>
+  <p class="page-subtitle">设置与数据</p>
+
+  <div class="section-head"><h2>数据</h2></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <button class="list-row" onclick="exportData()">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--c-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+      <div class="flex-1"><div style="font-weight:600">导出数据备份</div><div class="text-xs text-muted">保存全部图纸/库存/作品为 JSON</div></div>
+    </button>
+    <button class="list-row" onclick="document.getElementById('importFile').click()">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--c-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <div class="flex-1"><div style="font-weight:600">导入数据</div><div class="text-xs text-muted">从 JSON 备份恢复</div></div>
+    </button>
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+  </div>
+
+  <div class="section-head"><h2>偏好</h2></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="list-row">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--n-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+      <div class="flex-1"><div style="font-weight:600">默认品牌</div><div class="text-xs text-muted" id="defaultBrandLabel">Artkal</div></div>
+      <select class="select" style="min-height:36px;width:auto;padding:6px 10px" id="defaultBrandSelect" onchange="setDefaultBrand(this.value)"></select>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>关于</h2></div>
+  <div class="card">
+    <div class="flex items-center justify-between"><span class="text-sm text-muted">应用</span><span class="text-sm" style="font-weight:600">拼豆工坊</span></div>
+    <div class="flex items-center justify-between mt-2"><span class="text-sm text-muted">版本</span><span class="text-sm numeric">1.0.0</span></div>
+    <div class="flex items-center justify-between mt-2"><span class="text-sm text-muted">色号库</span><span class="text-sm numeric" id="aboutColorCount">0 种</span></div>
+    <p class="text-xs text-muted mt-3" style="line-height:1.6">拼豆手工辅助工具。图片转图纸、智能色号识别、库存管理、拼装辅助。所有数据保存在本地。</p>
+  </div>
+</div>
+
+<!-- 悬浮新建按钮 -->
+<button class="fab" id="fab" onclick="onFabDynamic()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<!-- ============================================
+     模态框容器
+     ============================================ -->
+<div id="modalRoot"></div>
+
+<!-- Toast 容器 -->
+<div id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   拼豆工坊 — 应用主脚本
+   架构：函数式 + 全局状态 + 命令式渲染（对齐陶源里项目）
+   ============================================================ */
+
+// ============================================
+// 工具函数
+// ============================================
+function esc(str) {
+  // XSS 防护：所有动态插值必过
+  const div = document.createElement('div');
+  div.textContent = String(str == null ? '' : str);
+  return div.innerHTML;
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function rgbToHex(r, g, b) {
+  const h = n => n.toString(16).padStart(2, '0');
+  return '#' + h(r) + h(g) + h(b);
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+// RGB → 线性 sRGB
+function srgbToLinear(c) {
+  c /= 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+// RGB → CIE XYZ（D65 白点，sRGB 标准矩阵）
+function rgbToXyz(r, g, b) {
+  const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
+  return {
+    x: (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) * 100,
+    y: (lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750) * 100,
+    z: (lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041) * 100
+  };
+}
+
+// XYZ → CIE Lab（D65 参考白：Xn=95.047, Yn=100, Zn=108.883）
+function xyzToLab(x, y, z) {
+  const Xn = 95.047, Yn = 100.0, Zn = 108.883;
+  const f = t => (t > 0.008856) ? Math.cbrt(t) : (7.787 * t + 16 / 116);
+  const fx = f(x / Xn), fy = f(y / Yn), fz = f(z / Zn);
+  return {
+    L: 116 * fy - 16,
+    a: 500 * (fx - fy),
+    b: 200 * (fy - fz)
+  };
+}
+
+// RGB → CIE Lab（用于 CIEDE2000 色差计算，工业级精度）
+function rgbToLab(r, g, b) {
+  const xyz = rgbToXyz(r, g, b);
+  return xyzToLab(xyz.x, xyz.y, xyz.z);
+}
+
+// CIEDE2000 色差公式（ISO/CIE 11664-6:2014，目前最精准的色差算法）
+// 对相似色、蓝紫色、低饱和色的还原显著优于 OKLab/欧氏距离
+function ciede2000(lab1, lab2) {
+  const { L: L1, a: a1, b: b1 } = lab1;
+  const { L: L2, a: a2, b: b2 } = lab2;
+  const rad = Math.PI / 180, deg = 180 / Math.PI;
+
+  // 第 1 步：计算 CIELAB 明度、彩度、色相
+  const kL = 1, kC = 1, kH = 1;  // 参考条件权重因子
+  const C1 = Math.sqrt(a1 * a1 + b1 * b1);
+  const C2 = Math.sqrt(a2 * a2 + b2 * b2);
+  const Cbar = (C1 + C2) / 2;
+
+  const Cbar7 = Math.pow(Cbar, 7);
+  const G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + Math.pow(25, 7))));
+  const a1p = (1 + G) * a1;
+  const a2p = (1 + G) * a2;
+
+  const C1p = Math.sqrt(a1p * a1p + b1 * b1);
+  const C2p = Math.sqrt(a2p * a2p + b2 * b2);
+
+  let h1p = Math.atan2(b1, a1p) * deg;
+  if (h1p < 0) h1p += 360;
+  let h2p = Math.atan2(b2, a2p) * deg;
+  if (h2p < 0) h2p += 360;
+
+  // 第 2 步：计算 ΔL', ΔC', ΔH'
+  const dLp = L2 - L1;
+  const dCp = C2p - C1p;
+
+  let dhp;
+  if (C1p * C2p === 0) {
+    dhp = 0;
+  } else {
+    dhp = h2p - h1p;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp / 2 * rad);
+
+  // 第 3 步：计算 CIEDE2000 色差 ΔE00
+  const Lbarp = (L1 + L2) / 2;
+  const Cbarp = (C1p + C2p) / 2;
+
+  let hbarp;
+  if (Math.abs(h1p - h2p) > 180) {
+    hbarp = (h1p + h2p + 360) / 2;
+  } else {
+    hbarp = (h1p + h2p) / 2;
+  }
+
+  const T = 1 - 0.17 * Math.cos((hbarp - 30) * rad)
+            + 0.24 * Math.cos((2 * hbarp) * rad)
+            + 0.32 * Math.cos((3 * hbarp + 6) * rad)
+            - 0.20 * Math.cos((4 * hbarp - 63) * rad);
+
+  const dtheta = 30 * Math.exp(-Math.pow((hbarp - 275) / 25, 2));
+  const Cbarp7 = Math.pow(Cbarp, 7);
+  const RC = 2 * Math.sqrt(Cbarp7 / (Cbarp7 + Math.pow(25, 7)));
+  const SL = 1 + (0.015 * Math.pow(Lbarp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+  const SC = 1 + 0.045 * Cbarp;
+  const SH = 1 + 0.015 * Cbarp * T;
+  const RT = -Math.sin(2 * dtheta * rad) * RC;
+
+  const dE = Math.sqrt(
+    Math.pow(dLp / (kL * SL), 2) +
+    Math.pow(dCp / (kC * SC), 2) +
+    Math.pow(dHp / (kH * SH), 2) +
+    RT * (dCp / (kC * SC)) * (dHp / (kH * SH))
+  );
+  return dE;
+}
+
+// ============================================
+// 色卡数据库
+// Artkal S 系列：数据来源 maxcleme/beadcolors (MIT)，社区实测 RGB
+// MARD 系列：数据来源 Zippland/perler-beads，交叉验证；含 COCO/漫漫/盼盼/咪小窝 色号映射
+// ============================================
+const ARTKAL_S = [
+  { code: 'S-01', name: '白色', r: 234, g: 238, b: 243 },
+  { code: 'S-02', name: '焦沙色', r: 238, g: 146, b: 124 },
+  { code: 'S-03', name: '橘色', r: 255, g: 166, b: 48 },
+  { code: 'S-04', name: '橙色', r: 235, g: 96, b: 39 },
+  { code: 'S-05', name: '罂粟红', r: 203, g: 53, b: 49 },
+  { code: 'S-06', name: '覆盆子粉', r: 239, g: 103, b: 178 },
+  { code: 'S-07', name: '灰色', r: 149, g: 150, b: 152 },
+  { code: 'S-08', name: '翠绿', r: 31, g: 196, b: 103 },
+  { code: 'S-09', name: '深绿', r: 0, g: 104, b: 94 },
+  { code: 'S-10', name: '婴儿蓝', r: 46, g: 171, b: 216 },
+  { code: 'S-11', name: '深蓝', r: 0, g: 79, b: 164 },
+  { code: 'S-12', name: '柔薰衣草', r: 145, g: 101, b: 178 },
+  { code: 'S-13', name: '黑色', r: 41, g: 42, b: 43 },
+  { code: 'S-14', name: '沙尘黄', r: 225, g: 200, b: 53 },
+  { code: 'S-15', name: '红木色', r: 154, g: 69, b: 65 },
+  { code: 'S-16', name: '棕色', r: 101, g: 70, b: 61 },
+  { code: 'S-17', name: '浅棕', r: 137, g: 93, b: 73 },
+  { code: 'S-18', name: '沙色', r: 220, g: 163, b: 132 },
+  { code: 'S-19', name: '泡泡糖粉', r: 242, g: 191, b: 184 },
+  { code: 'S-20', name: '绿色', r: 0, g: 144, b: 83 },
+  { code: 'S-21', name: '柔绿', r: 139, g: 178, b: 58 },
+  { code: 'S-22', name: '紫色', r: 72, g: 51, b: 126 },
+  { code: 'S-23', name: '皇家紫', r: 100, g: 79, b: 164 },
+  { code: 'S-24', name: '正蓝', r: 0, g: 120, b: 191 },
+  { code: 'S-25', name: '热粉', r: 220, g: 81, b: 154 },
+  { code: 'S-26', name: '洋红', r: 218, g: 67, b: 131 },
+  { code: 'S-27', name: '黄色', r: 234, g: 193, b: 37 },
+  { code: 'S-28', name: '百合粉', r: 221, g: 161, b: 204 },
+  { code: 'S-29', name: '柔黄', r: 225, g: 211, b: 103 },
+  { code: 'S-30', name: '阴影绿', r: 158, g: 201, b: 205 },
+  { code: 'S-31', name: '海雾色', r: 178, g: 215, b: 206 },
+  { code: 'S-32', name: '蜂蜡色', r: 238, g: 211, b: 158 },
+  { code: 'S-33', name: '灰蓝紫', r: 192, g: 183, b: 215 },
+  { code: 'S-34', name: '红色', r: 182, g: 25, b: 39 },
+  { code: 'S-35', name: '蒙娜丽莎', r: 225, g: 204, b: 210 },
+  { code: 'S-36', name: '旧粉', r: 206, g: 109, b: 131 },
+  { code: 'S-37', name: '蓝绿', r: 96, g: 191, b: 203 },
+  { code: 'S-38', name: '勃艮第红', r: 163, g: 19, b: 74 },
+  { code: 'S-39', name: '黄橙', r: 230, g: 135, b: 57 },
+  { code: 'S-40', name: '康乃馨粉', r: 225, g: 130, b: 176 },
+  { code: 'S-41', name: '铜色', r: 157, g: 91, b: 46 },
+  { code: 'S-42', name: '银色', r: 103, g: 107, b: 115 },
+  { code: 'S-43', name: '深灰', r: 112, g: 117, b: 123 },
+  { code: 'S-44', name: '天蓝', r: 167, g: 205, b: 222 },
+  { code: 'S-45', name: '中湖蓝', r: 0, g: 165, b: 161 },
+  { code: 'S-46', name: '亮绿', r: 142, g: 195, b: 36 },
+  { code: 'S-47', name: '金盏花黄', r: 178, g: 121, b: 56 },
+  { code: 'S-48', name: '玉米黄', r: 236, g: 192, b: 61 },
+  { code: 'S-49', name: '桑木紫', r: 146, g: 30, b: 93 },
+  { code: 'S-50', name: '曼迪粉', r: 226, g: 164, b: 136 },
+  { code: 'S-51', name: '春日阳光', r: 223, g: 218, b: 189 },
+  { code: 'S-52', name: '毕加索', r: 234, g: 222, b: 127 },
+  { code: 'S-53', name: '绿松石', r: 85, g: 164, b: 217 },
+  { code: 'S-54', name: '浅蓝', r: 0, g: 132, b: 206 },
+  { code: 'S-55', name: '开心果绿', r: 151, g: 207, b: 135 },
+  { code: 'S-56', name: '亮胡萝卜橙', r: 249, g: 111, b: 64 },
+  { code: 'S-57', name: '海盗棕', r: 179, g: 85, b: 64 },
+  { code: 'S-58', name: '辣椒红', r: 177, g: 24, b: 54 },
+  { code: 'S-59', name: '醉鱼草紫', r: 79, g: 57, b: 137 },
+  { code: 'S-60', name: '薰衣草', r: 138, g: 126, b: 194 },
+  { code: 'S-61', name: '柠檬派', r: 205, g: 192, b: 63 },
+  { code: 'S-62', name: '抹茶绿', r: 0, g: 118, b: 95 },
+  { code: 'S-63', name: '金属金', r: 105, g: 96, b: 70 },
+  { code: 'S-64', name: '黑岩蓝', r: 54, g: 56, b: 77 },
+  { code: 'S-65', name: '金丝雀黄', r: 226, g: 230, b: 93 },
+  { code: 'S-66', name: '烈焰橙', r: 229, g: 83, b: 60 },
+  { code: 'S-67', name: '香草色', r: 233, g: 193, b: 166 },
+  { code: 'S-68', name: '棕褐', r: 204, g: 155, b: 116 },
+  { code: 'S-69', name: '矿坑黑', r: 56, g: 62, b: 68 },
+  { code: 'S-70', name: '深藻绿', r: 173, g: 173, b: 41 },
+  { code: 'S-71', name: '玉绿', r: 0, g: 125, b: 43 },
+  { code: 'S-72', name: '浅海蓝', r: 104, g: 196, b: 210 },
+  { code: 'S-73', name: '钢蓝', r: 90, g: 176, b: 191 },
+  { code: 'S-74', name: '蔚蓝', r: 0, g: 158, b: 194 },
+  { code: 'S-75', name: '深钢蓝', r: 0, g: 132, b: 178 },
+  { code: 'S-76', name: '海蓝', r: 0, g: 147, b: 169 },
+  { code: 'S-77', name: '幽灵白', r: 212, g: 216, b: 211 },
+  { code: 'S-78', name: '灰烬灰', r: 194, g: 196, b: 194 },
+  { code: 'S-79', name: '浅灰', r: 167, g: 172, b: 173 },
+  { code: 'S-80', name: '深橄榄', r: 143, g: 142, b: 60 },
+  { code: 'S-81', name: '鹿棕', r: 191, g: 145, b: 104 },
+  { code: 'S-82', name: '黏土棕', r: 170, g: 116, b: 78 },
+  { code: 'S-83', name: '赭石', r: 187, g: 104, b: 51 },
+  { code: 'S-84', name: '深栗', r: 190, g: 93, b: 101 },
+  { code: 'S-85', name: '酒红', r: 153, g: 50, b: 58 },
+  { code: 'S-86', name: '秋麒麟黄', r: 232, g: 174, b: 0 },
+  { code: 'S-87', name: '珊瑚红', r: 236, g: 98, b: 94 },
+  { code: 'S-88', name: '深粉', r: 214, g: 39, b: 121 },
+  { code: 'S-89', name: '炭灰', r: 86, g: 90, b: 94 },
+  { code: 'S-90', name: '柔橙', r: 217, g: 179, b: 94 },
+  { code: 'S-91', name: '不伦瑞克绿', r: 21, g: 56, b: 56 },
+  { code: 'S-92', name: '蒲公英黄', r: 206, g: 164, b: 51 },
+  { code: 'S-93', name: '肤色', r: 220, g: 183, b: 148 },
+  { code: 'S-94', name: '暖腮红', r: 221, g: 146, b: 133 },
+  { code: 'S-95', name: '鲑鱼粉', r: 224, g: 123, b: 105 },
+  { code: 'S-96', name: '杏色', r: 239, g: 127, b: 97 },
+  { code: 'S-97', name: '木瓜橙', r: 220, g: 119, b: 43 },
+  { code: 'S-98', name: '喜马拉雅蓝', r: 106, g: 174, b: 219 },
+  { code: 'S-99', name: '瀑布蓝', r: 97, g: 187, b: 211 },
+  { code: 'S-100', name: '泻湖蓝', r: 39, g: 155, b: 190 },
+  { code: 'S-101', name: '电光蓝', r: 0, g: 167, b: 227 },
+  { code: 'S-102', name: '泳池蓝', r: 0, g: 119, b: 202 },
+  { code: 'S-103', name: '加勒比蓝', r: 0, g: 90, b: 169 },
+  { code: 'S-104', name: '深水蓝', r: 0, g: 127, b: 158 },
+  { code: 'S-105', name: '石油蓝', r: 0, g: 125, b: 145 },
+  { code: 'S-106', name: '韦奇伍德蓝', r: 0, g: 100, b: 154 },
+  { code: 'S-107', name: '池塘蓝', r: 0, g: 108, b: 159 },
+  { code: 'S-108', name: '贝壳米', r: 207, g: 193, b: 121 },
+  { code: 'S-109', name: '米色', r: 196, g: 174, b: 100 },
+  { code: 'S-110', name: '沙滩米', r: 171, g: 151, b: 69 },
+  { code: 'S-111', name: '拿铁咖', r: 151, g: 129, b: 56 },
+  { code: 'S-112', name: '橡树棕', r: 144, g: 124, b: 65 },
+  { code: 'S-113', name: '卡其', r: 182, g: 174, b: 132 },
+  { code: 'S-114', name: '浅绿灰', r: 165, g: 159, b: 101 },
+  { code: 'S-115', name: '苔藓绿', r: 147, g: 141, b: 84 },
+  { code: 'S-116', name: '大地绿', r: 141, g: 139, b: 81 },
+  { code: 'S-117', name: '鼠尾草绿', r: 127, g: 126, b: 73 },
+  { code: 'S-118', name: '松树绿', r: 91, g: 110, b: 53 },
+  { code: 'S-119', name: '冰霜蓝', r: 138, g: 213, b: 201 },
+  { code: 'S-120', name: '极地薄荷', r: 124, g: 210, b: 165 },
+  { code: 'S-121', name: '青瓷绿', r: 114, g: 172, b: 154 },
+  { code: 'S-122', name: '桉树绿', r: 0, g: 178, b: 111 },
+  { code: 'S-123', name: '三叶草绿', r: 62, g: 183, b: 36 },
+  { code: 'S-124', name: '台球呢绿', r: 13, g: 117, b: 53 },
+  { code: 'S-125', name: '蛇绿', r: 0, g: 125, b: 110 },
+  { code: 'S-126', name: '深桉树绿', r: 0, g: 110, b: 105 },
+  { code: 'S-127', name: '棉花糖玫瑰', r: 223, g: 195, b: 225 },
+  { code: 'S-128', name: '浅葡萄紫', r: 211, g: 142, b: 212 },
+  { code: 'S-129', name: '玫瑰花苞粉', r: 213, g: 166, b: 186 },
+  { code: 'S-130', name: '紫红', r: 214, g: 102, b: 142 },
+  { code: 'S-131', name: '糖果紫', r: 184, g: 170, b: 217 },
+  { code: 'S-132', name: '火烈鸟粉', r: 223, g: 72, b: 109 },
+  { code: 'S-133', name: '粉梅紫', r: 188, g: 60, b: 166 },
+  { code: 'S-134', name: '紫水晶', r: 128, g: 56, b: 151 },
+  { code: 'S-135', name: '月光蓝', r: 167, g: 186, b: 225 },
+  { code: 'S-136', name: '夏雨蓝', r: 175, g: 184, b: 223 },
+  { code: 'S-137', name: '碧蓝', r: 107, g: 154, b: 212 },
+  { code: 'S-138', name: '矢车菊蓝', r: 90, g: 137, b: 206 },
+  { code: 'S-139', name: '勿忘我蓝', r: 101, g: 138, b: 208 },
+  { code: 'S-140', name: '靛蓝', r: 86, g: 108, b: 189 },
+  { code: 'S-141', name: '地平线蓝', r: 77, g: 116, b: 198 },
+  { code: 'S-142', name: '钴蓝', r: 65, g: 109, b: 190 },
+  { code: 'S-143', name: '宝蓝', r: 48, g: 66, b: 158 },
+  { code: 'S-144', name: '海军蓝', r: 2, g: 66, b: 136 },
+  { code: 'S-145', name: '淡黄苔', r: 214, g: 202, b: 106 },
+  { code: 'S-146', name: '血玫瑰红', r: 157, g: 26, b: 56 },
+  { code: 'S-147', name: '留兰香绿', r: 128, g: 183, b: 161 },
+  { code: 'S-148', name: '摩卡棕', r: 122, g: 89, b: 79 },
+  { code: 'S-149', name: '奶油色', r: 239, g: 219, b: 161 },
+  { code: 'S-150', name: '鸢尾紫', r: 136, g: 132, b: 208 },
+  { code: 'S-151', name: '森林绿', r: 52, g: 86, b: 33 },
+  { code: 'S-152', name: '丁香紫', r: 174, g: 173, b: 220 },
+  { code: 'S-153', name: '浅丁香', r: 188, g: 195, b: 225 },
+  { code: 'S-154', name: '撒哈拉沙', r: 227, g: 192, b: 154 },
+  { code: 'S-155', name: '阳光肤色', r: 197, g: 139, b: 96 },
+  { code: 'S-156', name: '钢灰', r: 90, g: 95, b: 101 },
+  { code: 'S-157', name: '铁灰', r: 76, g: 81, b: 86 },
+  { code: 'S-158', name: '胡椒灰', r: 58, g: 62, b: 66 },
+  { code: 'S-159', name: '奥斯陆灰', r: 130, g: 135, b: 139 },
+  { code: 'SE1', name: '月光白', r: 241, g: 244, b: 250 },
+  { code: 'SE2', name: '雨云灰', r: 162, g: 178, b: 211 },
+  { code: 'SE3', name: '冬日蓝', r: 131, g: 166, b: 220 },
+  { code: 'SE4', name: '潮水蓝', r: 112, g: 216, b: 237 },
+  { code: 'SE5', name: '海蓝宝石', r: 105, g: 227, b: 213 },
+  { code: 'SE6', name: '海神蓝', r: 42, g: 99, b: 200 },
+  { code: 'SE7', name: '蔷薇水晶', r: 213, g: 174, b: 201 },
+  { code: 'SE8', name: '锦葵紫', r: 175, g: 115, b: 154 },
+  { code: 'SE9', name: '深锦葵紫', r: 112, g: 75, b: 109 },
+  { code: 'SE10', name: '野莓紫', r: 217, g: 119, b: 205 },
+  { code: 'SE11', name: '糖梅紫', r: 182, g: 67, b: 172 },
+  { code: 'SE12', name: '沙漠色', r: 222, g: 177, b: 129 },
+  { code: 'SE13', name: '花生棕', r: 188, g: 157, b: 119 },
+  { code: 'SE14', name: '太妃糖', r: 172, g: 127, b: 93 },
+  { code: 'SE15', name: '树皮棕', r: 163, g: 126, b: 102 },
+  { code: 'SG1', name: '夜光黄', r: 198, g: 192, b: 180 },
+  { code: 'SG2', name: '夜光粉', r: 223, g: 171, b: 188 },
+  { code: 'SG3', name: '夜光蓝', r: 111, g: 173, b: 193 },
+  { code: 'SL1', name: '闪粉蓝', r: 54, g: 135, b: 178 },
+  { code: 'SL2', name: '闪粉绿', r: 17, g: 124, b: 82 },
+  { code: 'SL3', name: '闪粉红', r: 194, g: 41, b: 51 },
+  { code: 'SL4', name: '闪粉黄', r: 205, g: 189, b: 0 },
+  { code: 'SN1', name: '霓虹橙', r: 255, g: 116, b: 5 },
+  { code: 'SN2', name: '霓虹绿', r: 1, g: 198, b: 62 },
+  { code: 'SN3', name: '霓虹黄', r: 242, g: 243, b: 60 },
+  { code: 'SN4', name: '霓虹玫瑰', r: 255, g: 71, b: 122 },
+  { code: 'SP1', name: '珠光绿', r: 147, g: 202, b: 135 },
+  { code: 'SP2', name: '珠光橘', r: 254, g: 127, b: 84 },
+  { code: 'SP3', name: '珠光橙', r: 240, g: 161, b: 73 },
+  { code: 'SP4', name: '珠光粉', r: 220, g: 158, b: 169 },
+  { code: 'SP5', name: '珠光红', r: 214, g: 60, b: 83 },
+  { code: 'SP6', name: '珠光蓝', r: 44, g: 78, b: 151 },
+  { code: 'SP7', name: '珠光紫', r: 100, g: 66, b: 126 },
+  { code: 'SP8', name: '珠光白', r: 224, g: 219, b: 202 },
+  { code: 'ST1', name: '透明', r: 199, g: 188, b: 184 },
+  { code: 'ST2', name: '透明粉', r: 249, g: 84, b: 152 },
+  { code: 'ST3', name: '透明橘', r: 255, g: 124, b: 69 },
+  { code: 'ST4', name: '透明黄', r: 218, g: 223, b: 61 },
+  { code: 'ST5', name: '透明绿', r: 15, g: 174, b: 88 },
+  { code: 'ST6', name: '透明紫', r: 132, g: 119, b: 179 }
+];
+
+// MARD 系列（国产主流）—— 含 COCO/漫漫/盼盼/咪小窝 色号映射
+const MARD = [
+  { code: 'A01', name: '米白浅黄', r: 250, g: 244, b: 200 },
+  { code: 'A02', name: '柠檬奶黄', r: 255, g: 255, b: 213 },
+  { code: 'A03', name: '亮黄', r: 254, g: 255, b: 139 },
+  { code: 'A04', name: '正黄', r: 251, g: 237, b: 86 },
+  { code: 'A05', name: '金黄', r: 244, g: 215, b: 56 },
+  { code: 'A06', name: '橘黄', r: 254, g: 172, b: 76 },
+  { code: 'A07', name: '橙色', r: 254, g: 139, b: 76 },
+  { code: 'A08', name: '黄橙', r: 255, g: 218, b: 69 },
+  { code: 'A09', name: '浅橙', r: 255, g: 153, b: 91 },
+  { code: 'A10', name: '深橙', r: 247, g: 124, b: 49 },
+  { code: 'A11', name: '浅杏', r: 255, g: 221, b: 153 },
+  { code: 'A12', name: '橙粉', r: 254, g: 159, b: 114 },
+  { code: 'A13', name: '浅金橙', r: 255, g: 195, b: 101 },
+  { code: 'A14', name: '橙红', r: 253, g: 84, b: 61 },
+  { code: 'A15', name: '嫩黄', r: 255, g: 243, b: 101 },
+  { code: 'A16', name: '浅奶黄', r: 255, g: 255, b: 159 },
+  { code: 'A17', name: '淡黄', r: 255, g: 227, b: 110 },
+  { code: 'A18', name: '浅奶橙', r: 254, g: 190, b: 125 },
+  { code: 'A19', name: '珊瑚粉', r: 253, g: 124, b: 114 },
+  { code: 'A20', name: '芥末黄', r: 255, g: 213, b: 104 },
+  { code: 'A21', name: '麦黄', r: 255, g: 227, b: 149 },
+  { code: 'A22', name: '柠檬绿黄', r: 244, g: 245, b: 125 },
+  { code: 'A23', name: '米色', r: 230, g: 201, b: 183 },
+  { code: 'A24', name: '荧光黄', r: 247, g: 248, b: 162 },
+  { code: 'A25', name: '麦秆黄', r: 255, g: 214, b: 125 },
+  { code: 'A26', name: '橙黄', r: 255, g: 200, b: 48 },
+  { code: 'B01', name: '黄绿', r: 230, g: 238, b: 49 },
+  { code: 'B02', name: '亮绿', r: 99, g: 243, b: 71 },
+  { code: 'B03', name: '嫩绿', r: 158, g: 247, b: 128 },
+  { code: 'B04', name: '草绿', r: 93, g: 224, b: 53 },
+  { code: 'B05', name: '正绿', r: 53, g: 227, b: 82 },
+  { code: 'B06', name: '薄荷绿', r: 101, g: 226, b: 166 },
+  { code: 'B07', name: '青绿', r: 61, g: 175, b: 128 },
+  { code: 'B08', name: '深绿', r: 28, g: 156, b: 79 },
+  { code: 'B09', name: '墨绿', r: 39, g: 82, b: 58 },
+  { code: 'B10', name: '浅青绿', r: 149, g: 211, b: 194 },
+  { code: 'B11', name: '橄榄绿', r: 93, g: 114, b: 42 },
+  { code: 'B12', name: '深翠绿', r: 22, g: 111, b: 65 },
+  { code: 'B13', name: '浅黄绿', r: 202, g: 235, b: 123 },
+  { code: 'B14', name: '黄苹果绿', r: 173, g: 233, b: 70 },
+  { code: 'B15', name: '深森林绿', r: 46, g: 81, b: 50 },
+  { code: 'B16', name: '浅绿', r: 197, g: 237, b: 156 },
+  { code: 'B17', name: '军绿', r: 155, g: 177, b: 58 },
+  { code: 'B18', name: '荧光绿黄', r: 230, g: 238, b: 73 },
+  { code: 'B19', name: '青蓝绿', r: 36, g: 184, b: 140 },
+  { code: 'B20', name: '浅薄荷', r: 194, g: 240, b: 204 },
+  { code: 'B21', name: '孔雀绿', r: 21, g: 106, b: 107 },
+  { code: 'B22', name: '墨青', r: 11, g: 60, b: 67 },
+  { code: 'B23', name: '深橄榄', r: 48, g: 58, b: 33 },
+  { code: 'B24', name: '嫩黄绿', r: 238, g: 252, b: 165 },
+  { code: 'B25', name: '灰绿', r: 78, g: 132, b: 109 },
+  { code: 'B26', name: '橄榄黄', r: 141, g: 122, b: 53 },
+  { code: 'B27', name: '浅豆绿', r: 204, g: 225, b: 175 },
+  { code: 'B28', name: '浅薄荷绿', r: 158, g: 229, b: 185 },
+  { code: 'B29', name: '黄绿', r: 197, g: 226, b: 84 },
+  { code: 'B30', name: '浅嫩绿', r: 226, g: 252, b: 177 },
+  { code: 'B31', name: '浅草绿', r: 176, g: 231, b: 146 },
+  { code: 'B32', name: '灰橄榄', r: 156, g: 171, b: 90 },
+  { code: 'C01', name: '极浅绿', r: 232, g: 255, b: 231 },
+  { code: 'C02', name: '浅青', r: 169, g: 249, b: 252 },
+  { code: 'C03', name: '浅天蓝', r: 160, g: 226, b: 251 },
+  { code: 'C04', name: '天蓝', r: 65, g: 204, b: 255 },
+  { code: 'C05', name: '湖蓝', r: 1, g: 172, b: 235 },
+  { code: 'C06', name: '钴蓝', r: 80, g: 170, b: 240 },
+  { code: 'C07', name: '宝蓝', r: 54, g: 119, b: 210 },
+  { code: 'C08', name: '深蓝', r: 15, g: 84, b: 192 },
+  { code: 'C09', name: '群青', r: 50, g: 75, b: 202 },
+  { code: 'C10', name: '青蓝', r: 62, g: 188, b: 226 },
+  { code: 'C11', name: '孔雀蓝', r: 40, g: 221, b: 222 },
+  { code: 'C12', name: '藏蓝', r: 28, g: 51, b: 77 },
+  { code: 'C13', name: '浅蓝', r: 205, g: 232, b: 255 },
+  { code: 'C14', name: '极浅蓝', r: 213, g: 253, b: 255 },
+  { code: 'C15', name: '青绿', r: 34, g: 196, b: 198 },
+  { code: 'C16', name: '深宝蓝', r: 21, g: 87, b: 168 },
+  { code: 'C17', name: '荧光蓝', r: 4, g: 209, b: 246 },
+  { code: 'C18', name: '深藏青', r: 29, g: 51, b: 68 },
+  { code: 'C19', name: '蓝绿', r: 24, g: 135, b: 162 },
+  { code: 'C20', name: '海蓝', r: 23, g: 109, b: 175 },
+  { code: 'C21', name: '淡蓝', r: 190, g: 221, b: 255 },
+  { code: 'C22', name: '灰蓝', r: 103, g: 180, b: 190 },
+  { code: 'C23', name: '雾蓝', r: 200, g: 226, b: 255 },
+  { code: 'C24', name: '婴儿蓝', r: 124, g: 196, b: 255 },
+  { code: 'C25', name: '浅青蓝', r: 169, g: 229, b: 229 },
+  { code: 'C26', name: '中蓝', r: 60, g: 174, b: 216 },
+  { code: 'C27', name: '淡蓝灰', r: 211, g: 223, b: 250 },
+  { code: 'C28', name: '蓝灰', r: 187, g: 207, b: 237 },
+  { code: 'C29', name: '靛蓝', r: 52, g: 72, b: 142 },
+  { code: 'D01', name: '浅紫', r: 174, g: 180, b: 242 },
+  { code: 'D02', name: '淡紫', r: 133, g: 142, b: 221 },
+  { code: 'D03', name: '蓝紫', r: 47, g: 84, b: 175 },
+  { code: 'D04', name: '深蓝紫', r: 24, g: 42, b: 132 },
+  { code: 'D05', name: '品红紫', r: 184, g: 67, b: 197 },
+  { code: 'D06', name: '中紫', r: 172, g: 123, b: 222 },
+  { code: 'D07', name: '深紫', r: 136, g: 84, b: 179 },
+  { code: 'D08', name: '浅淡紫', r: 226, g: 211, b: 255 },
+  { code: 'D09', name: '淡紫红', r: 213, g: 185, b: 248 },
+  { code: 'D10', name: '深紫黑', r: 54, g: 24, b: 81 },
+  { code: 'D11', name: '灰紫', r: 185, g: 186, b: 225 },
+  { code: 'D12', name: '浅紫粉', r: 222, g: 154, b: 212 },
+  { code: 'D13', name: '品红', r: 185, g: 0, b: 149 },
+  { code: 'D14', name: '深品紫', r: 139, g: 39, b: 155 },
+  { code: 'D15', name: '深靛', r: 47, g: 31, b: 144 },
+  { code: 'D18', name: '紫罗兰', r: 164, g: 94, b: 199 },
+  { code: 'D20', name: '深紫红', r: 156, g: 50, b: 178 },
+  { code: 'D21', name: '紫', r: 154, g: 0, b: 155 },
+  { code: 'E01', name: '浅肤色', r: 253, g: 211, b: 204 },
+  { code: 'E02', name: '浅粉', r: 254, g: 192, b: 223 },
+  { code: 'E03', name: '粉色', r: 255, g: 183, b: 231 },
+  { code: 'E04', name: '玫红', r: 232, g: 100, b: 158 },
+  { code: 'E05', name: '亮玫红', r: 245, g: 81, b: 162 },
+  { code: 'E06', name: '深玫红', r: 241, g: 61, b: 116 },
+  { code: 'E07', name: '酒红', r: 198, g: 52, b: 120 },
+  { code: 'E08', name: '淡粉', r: 255, g: 219, b: 233 },
+  { code: 'E09', name: '紫粉', r: 233, g: 112, b: 204 },
+  { code: 'E10', name: '深紫粉', r: 211, g: 55, b: 147 },
+  { code: 'E12', name: '粉', r: 247, g: 143, b: 195 },
+  { code: 'E13', name: '深玫紫', r: 181, g: 0, b: 109 },
+  { code: 'E15', name: '浅粉红', r: 248, g: 199, b: 201 },
+  { code: 'E17', name: '婴儿粉', r: 255, g: 226, b: 234 },
+  { code: 'F01', name: '珊瑚', r: 253, g: 149, b: 123 },
+  { code: 'F02', name: '朱红', r: 252, g: 61, b: 70 },
+  { code: 'F03', name: '正红', r: 247, g: 73, b: 65 },
+  { code: 'F04', name: '鲜红', r: 252, g: 40, b: 60 },
+  { code: 'F05', name: '大红', r: 231, g: 0, b: 47 },
+  { code: 'F06', name: '深褐红', r: 148, g: 54, b: 48 },
+  { code: 'F07', name: '深红', r: 151, g: 25, b: 55 },
+  { code: 'F08', name: '暗红', r: 188, g: 0, b: 40 },
+  { code: 'F09', name: '玫粉', r: 226, g: 103, b: 122 },
+  { code: 'F10', name: '棕色', r: 138, g: 69, b: 38 },
+  { code: 'F11', name: '深棕', r: 90, g: 33, b: 33 },
+  { code: 'F12', name: '亮红', r: 253, g: 78, b: 106 },
+  { code: 'F13', name: '橘红', r: 243, g: 87, b: 68 },
+  { code: 'F15', name: '深朱红', r: 211, g: 0, b: 34 },
+  { code: 'G01', name: '浅肤色', r: 255, g: 226, b: 206 },
+  { code: 'G02', name: '肤色', r: 255, g: 196, b: 170 },
+  { code: 'G03', name: '浅棕', r: 244, g: 195, b: 165 },
+  { code: 'G04', name: '土黄', r: 225, g: 179, b: 131 },
+  { code: 'G05', name: '中黄', r: 237, g: 176, b: 69 },
+  { code: 'G06', name: '深黄', r: 233, g: 156, b: 23 },
+  { code: 'G07', name: '红棕', r: 157, g: 91, b: 62 },
+  { code: 'G08', name: '深红棕', r: 117, g: 56, b: 50 },
+  { code: 'G10', name: '黄棕', r: 217, g: 140, b: 57 },
+  { code: 'G11', name: '卡其', r: 224, g: 197, b: 147 },
+  { code: 'G13', name: '中棕', r: 183, g: 113, b: 74 },
+  { code: 'G14', name: '咖啡', r: 141, g: 97, b: 76 },
+  { code: 'G15', name: '米白', r: 252, g: 249, b: 224 },
+  { code: 'G16', name: '浅米色', r: 242, g: 217, b: 186 },
+  { code: 'G17', name: '深咖', r: 120, g: 82, b: 75 },
+  { code: 'G20', name: '深棕红', r: 169, g: 64, b: 35 },
+  { code: 'G21', name: '棕黄', r: 184, g: 133, b: 88 },
+  { code: 'H01', name: '暖白', r: 253, g: 251, b: 255 },
+  { code: 'H02', name: '白色', r: 254, g: 255, b: 255 },
+  { code: 'H03', name: '浅灰', r: 182, g: 177, b: 186 },
+  { code: 'H04', name: '中灰', r: 137, g: 133, b: 140 },
+  { code: 'H05', name: '深灰', r: 72, g: 70, b: 78 },
+  { code: 'H06', name: '炭灰', r: 47, g: 43, b: 47 },
+  { code: 'H07', name: '黑色', r: 0, g: 0, b: 0 },
+  { code: 'H11', name: '银灰', r: 206, g: 205, b: 213 },
+  { code: 'H12', name: '奶白', r: 255, g: 245, b: 237 },
+  { code: 'H13', name: '米黄白', r: 245, g: 236, b: 210 },
+  { code: 'H16', name: '近黑', r: 29, g: 20, b: 20 },
+  { code: 'R01', name: '正红', r: 213, g: 13, b: 33 },
+  { code: 'R02', name: '品红', r: 249, g: 47, b: 131 },
+  { code: 'R03', name: '橙', r: 253, g: 131, b: 36 },
+  { code: 'R04', name: '黄', r: 248, g: 236, b: 49 },
+  { code: 'R05', name: '绿', r: 53, g: 199, b: 91 },
+  { code: 'R06', name: '青', r: 35, g: 136, b: 145 },
+  { code: 'R07', name: '蓝', r: 25, g: 119, b: 157 },
+  { code: 'R08', name: '宝蓝', r: 26, g: 96, b: 195 },
+  { code: 'R09', name: '紫', r: 154, g: 86, b: 180 },
+  { code: 'R10', name: '亮黄', r: 255, g: 219, b: 76 },
+  { code: 'T01', name: '纯白', r: 255, g: 255, b: 255 },
+  { code: 'Y01', name: '荧光粉', r: 253, g: 111, b: 180 },
+  { code: 'Y02', name: '荧光橙', r: 254, g: 180, b: 129 },
+  { code: 'Y03', name: '荧光黄绿', r: 215, g: 250, b: 160 },
+  { code: 'Y04', name: '荧光蓝', r: 139, g: 219, b: 250 },
+  { code: 'Y05', name: '荧光紫', r: 233, g: 135, b: 234 },
+  { code: 'ZG1', name: '灰玫', r: 218, g: 171, b: 179 },
+  { code: 'ZG2', name: '灰咖', r: 214, g: 170, b: 135 },
+  { code: 'ZG3', name: '灰卡其', r: 193, g: 189, b: 141 },
+  { code: 'ZG4', name: '灰紫', r: 150, g: 134, b: 159 },
+  { code: 'ZG5', name: '灰蓝', r: 132, g: 144, b: 166 },
+  { code: 'ZG6', name: '灰天蓝', r: 148, g: 191, b: 226 },
+  { code: 'ZG7', name: '灰粉', r: 226, g: 169, b: 210 },
+  { code: 'ZG8', name: '灰紫蓝', r: 171, g: 145, b: 192 }
+];
+
+// 品牌注册表（统一格式：每个色号带品牌、code、name、RGB）
+const BRANDS = {
+  artkal: { id: 'artkal', name: 'Artkal', spec: 'S 系列 5mm', colors: ARTKAL_S },
+  mard: { id: 'mard', name: 'MARD', spec: '国产主流(含咪小窝等映射)', colors: MARD }
+};
+
+// 预计算每个色号的 CIE Lab（启动时一次，CIEDE2000 匹配时复用）
+function buildColorIndex() {
+  Object.values(BRANDS).forEach(brand => {
+    brand.colors.forEach(c => {
+      c.lab = rgbToLab(c.r, c.g, c.b);
+      c.hex = rgbToHex(c.r, c.g, c.b);
+    });
+  });
+}
+buildColorIndex();
+
+// 在指定品牌色卡里找最接近的色号（CIEDE2000 色差，工业级精度）
+function matchColor(r, g, b, brandId) {
+  const brand = BRANDS[brandId];
+  if (!brand) return null;
+  const target = rgbToLab(r, g, b);
+  let best = null, bestDist = Infinity;
+  for (const c of brand.colors) {
+    const d = ciede2000(target, c.lab);
+    if (d < bestDist) { bestDist = d; best = c; }
+  }
+  return { ...best, distance: bestDist };
+}
+
+// 按色号查找完整色号对象
+function findColor(brandId, code) {
+  const brand = BRANDS[brandId];
+  if (!brand) return null;
+  return brand.colors.find(c => c.code === code) || null;
+}
+
+// ============================================
+// 数据存储层（LocalStorage）
+// 约定：pindou_ 前缀 + _v1 后缀，数据完整性校验 + 保存容错
+// ============================================
+const STORAGE_KEYS = {
+  inventory: 'pindou_inventory_v1',   // 库存：{ 'brandId:code': {brand, code, qty, threshold} }
+  patterns: 'pindou_patterns_v1',      // 图纸：{ id: patternObj }
+  works: 'pindou_works_v1',            // 作品：{ id: workObj }
+  config: 'pindou_config_v1'           // 配置：{ defaultBrand, ... }
+};
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch (e) {
+    console.warn('数据加载失败', key, e);
+    return fallback;
+  }
+}
+
+function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    if (e && e.name === 'QuotaExceededError') {
+      toast('存储空间不足', 'error');
+    } else {
+      toast('保存失败：' + (e.message || e), 'error');
+    }
+    return false;
+  }
+}
+
+// 数据迁移：保证字段完整
+function migrateInventory(data) {
+  if (!data || typeof data !== 'object') return {};
+  const out = {};
+  for (const k in data) {
+    const v = data[k];
+    if (v && typeof v === 'object' && v.brand && v.code) {
+      out[k] = {
+        brand: v.brand,
+        code: v.code,
+        qty: Number(v.qty) || 0,
+        threshold: Number(v.threshold) || 10
+      };
+    }
+  }
+  return out;
+}
+
+function migratePatterns(data) {
+  if (!data || typeof data !== 'object') return {};
+  return data; // 逐项在使用时校验
+}
+
+// ============================================
+// 全局状态
+// ============================================
+let inventory = migrateInventory(loadJSON(STORAGE_KEYS.inventory, {}));
+let patterns = migratePatterns(loadJSON(STORAGE_KEYS.patterns, {}));
+let works = loadJSON(STORAGE_KEYS.works, {});
+let config = loadJSON(STORAGE_KEYS.config, { defaultBrand: 'artkal' });
+if (!BRANDS[config.defaultBrand]) config.defaultBrand = 'artkal';
+
+let currentPage = 'inventory';
+let inventoryBrandFilter = 'all'; // all / artkal / mard
+let currentEditPatternId = null;  // 当前在编辑器/拼装器的图纸
+
+// 持久化
+function saveInventory() { return saveJSON(STORAGE_KEYS.inventory, inventory); }
+function savePatterns() { return saveJSON(STORAGE_KEYS.patterns, patterns); }
+function saveWorks() { return saveJSON(STORAGE_KEYS.works, works); }
+function saveConfig() { return saveJSON(STORAGE_KEYS.config, config); }
+
+// ============================================
+// Toast 提示
+// ============================================
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .3s, transform .3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-8px)';
+    setTimeout(() => el.remove(), 300);
+  }, 2400);
+}
+
+// ============================================
+// 模态框系统
+// ============================================
+function openModal(html) {
+  const root = document.getElementById('modalRoot');
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay show';
+  overlay.innerHTML = `<div class="modal">${html}</div>`;
+  // 点击遮罩关闭
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModalEl(overlay);
+  });
+  root.appendChild(overlay);
+  return overlay;
+}
+
+function closeModalEl(overlay) {
+  overlay.classList.remove('show');
+  setTimeout(() => overlay.remove(), 250);
+}
+
+function closeModal() {
+  const overlay = document.querySelector('.modal-overlay:last-child');
+  if (overlay) closeModalEl(overlay);
+}
+
+function closeModalById(overlay) { closeModalEl(overlay); }
+
+// 确认框
+function showConfirm(title, message, onConfirm, confirmText) {
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">${esc(title)}</div></div>
+    <div class="modal-body"><p>${esc(message)}</p></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="flex:1" data-act="cancel">取消</button>
+      <button class="btn btn-primary" style="flex:1" data-act="ok">${esc(confirmText || '确定')}</button>
+    </div>
+  `);
+  overlay.querySelector('[data-act="cancel"]').onclick = () => closeModalEl(overlay);
+  overlay.querySelector('[data-act="ok"]').onclick = () => {
+    closeModalEl(overlay);
+    if (onConfirm) onConfirm();
+  };
+}
+
+// ============================================
+// 页面切换
+// ============================================
+function switchPage(pageName) {
+  currentPage = pageName;
+  document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const navBtn = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+  const page = document.getElementById(`page-${pageName}`);
+  if (navBtn) navBtn.classList.add('active');
+  if (page) page.classList.add('active');
+  // 按页面触发渲染
+  if (pageName === 'inventory') renderInventory();
+  else if (pageName === 'patterns') renderPatterns();
+  else if (pageName === 'works') renderWorks();
+  else if (pageName === 'me') renderMe();
+  // FAB 显隐：库存页（录入）和图纸页（新建）显示，其他隐藏
+  const fab = document.getElementById('fab');
+  fab.style.display = (pageName === 'inventory' || pageName === 'patterns') ? 'grid' : 'none';
+  window.scrollTo(0, 0);
+}
+
+// ============================================
+// 图纸数据模型
+// pattern: {
+//   id, name, brand, cols, rows,
+//   grid: [code|null, ...],   // cols*rows 一维数组，存色号 code；null=空格
+//   source: 'recognize'|'create',
+//   thumb: dataURL(缩略图),
+//   createdAt, progress: Set/Array(已拼位置索引，拼装用)
+// }
+// ============================================
+function newPattern(opts) {
+  const cols = opts.cols || 29, rows = opts.rows || 29;
+  return {
+    id: uid(),
+    name: opts.name || '未命名图纸',
+    brand: opts.brand || config.defaultBrand,
+    cols, rows,
+    grid: opts.grid || new Array(cols * rows).fill(null),
+    source: opts.source || 'create',
+    thumb: opts.thumb || '',
+    createdAt: Date.now(),
+    progress: []
+  };
+}
+
+// 图纸缩略图：用 canvas 渲染 grid 到小 dataURL
+function patternToThumb(pattern, size) {
+  size = size || 80;
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const ctx = cv.getContext('2d');
+  const cell = size / Math.max(pattern.cols, pattern.rows);
+  // 居中
+  const offX = (size - cell * pattern.cols) / 2;
+  const offY = (size - cell * pattern.rows) / 2;
+  ctx.fillStyle = '#f3f4f6';
+  ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < pattern.rows; y++) {
+    for (let x = 0; x < pattern.cols; x++) {
+      const code = pattern.grid[y * pattern.cols + x];
+      if (!code) continue;
+      const c = findColor(pattern.brand, code);
+      ctx.fillStyle = c ? c.hex : '#ccc';
+      ctx.fillRect(offX + x * cell, offY + y * cell, cell + 0.5, cell + 0.5);
+    }
+  }
+  return cv.toDataURL('image/png');
+}
+
+// 统计图纸用豆量：{ code: count }
+function countUsage(pattern) {
+  const usage = {};
+  for (const code of pattern.grid) {
+    if (code) usage[code] = (usage[code] || 0) + 1;
+  }
+  return usage;
+}
+
+// 更新图纸缩略图并保存
+function refreshPatternThumb(id) {
+  const p = patterns[id];
+  if (!p) return;
+  p.thumb = patternToThumb(p);
+  savePatterns();
+}
+
+// ============================================
+// 库存页渲染
+// ============================================
+function renderInventory() {
+  // 统计
+  const keys = Object.keys(inventory);
+  let total = 0, low = 0;
+  const brandSet = new Set();
+  keys.forEach(k => {
+    const v = inventory[k];
+    total += v.qty;
+    brandSet.add(v.brand);
+    if (v.qty < v.threshold) low++;
+  });
+  document.getElementById('statColors').textContent = keys.length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statLow').textContent = low;
+  document.getElementById('statBrands').textContent = brandSet.size;
+
+  // 品牌筛选段选器
+  const seg = document.getElementById('inventoryBrandSeg');
+  let brandCounts = {};
+  keys.forEach(k => { brandCounts[inventory[k].brand] = (brandCounts[inventory[k].brand] || 0) + 1; });
+  const segItems = [
+    { id: 'all', name: '全部 (' + keys.length + ')' },
+    ...Object.keys(BRANDS).map(bid => ({ id: bid, name: BRANDS[bid].name + (brandCounts[bid] ? ' (' + brandCounts[bid] + ')' : '') }))
+  ];
+  seg.innerHTML = segItems.map(it =>
+    `<button class="seg-btn ${inventoryBrandFilter === it.id ? 'active' : ''}" onclick="setInventoryFilter('${it.id}')">${esc(it.name)}</button>`
+  ).join('');
+
+  // 列表
+  const list = document.getElementById('inventoryList');
+  let entries = keys.map(k => inventory[k]);
+  if (inventoryBrandFilter !== 'all') entries = entries.filter(v => v.brand === inventoryBrandFilter);
+  if (entries.length === 0) {
+    list.innerHTML = emptyStateHTML('box', '豆仓还是空的', '点击右下角按钮，录入你的拼豆库存');
+    return;
+  }
+  // 按品牌、色号排序
+  entries.sort((a, b) => a.brand.localeCompare(b.brand) || a.code.localeCompare(b.code));
+  list.innerHTML = entries.map(v => {
+    const c = findColor(v.brand, v.code);
+    const hex = c ? c.hex : '#ccc';
+    const name = c ? c.name : '未知色号';
+    const lowWarn = v.qty < v.threshold;
+    return `
+      <div class="swatch-item" onclick="editInventoryItem('${esc(v.brand)}','${esc(v.code)}')">
+        <div class="color-dot" style="background:${hex}"></div>
+        <div class="flex-1">
+          <div style="font-weight:600">${esc(v.code)} <span class="text-muted text-sm">${esc(name)}</span></div>
+          <div class="text-xs text-muted">${esc(BRANDS[v.brand] ? BRANDS[v.brand].name : v.brand)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="numeric" style="font-weight:700;font-size:16px">${v.qty}</div>
+          ${lowWarn ? '<span class="badge badge-warn">不足</span>' : '<span class="badge badge-need">充足</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setInventoryFilter(brand) {
+  inventoryBrandFilter = brand;
+  renderInventory();
+}
+
+function emptyStateHTML(icon, title, desc) {
+  const icons = {
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5L7 22"/></svg>'
+  };
+  return `<div class="empty-state">${icons[icon] || icons.box}<div class="empty-title">${esc(title)}</div><div class="empty-desc">${esc(desc)}</div></div>`;
+}
+
+// ============================================
+// 图纸页渲染
+// ============================================
+function renderPatterns() {
+  const grid = document.getElementById('patternGrid');
+  const empty = document.getElementById('patternEmpty');
+  const ids = Object.keys(patterns).sort((a, b) => patterns[b].createdAt - patterns[a].createdAt);
+  if (ids.length === 0) {
+    grid.innerHTML = '';
+    empty.innerHTML = emptyStateHTML('grid', '还没有图纸', '点击右下角 +，识别图片或新建创作');
+    return;
+  }
+  empty.innerHTML = '';
+  grid.innerHTML = ids.map(id => {
+    const p = patterns[id];
+    return `
+      <div class="pattern-card" onclick="openPatternMenu('${id}')">
+        <div class="thumb">${p.thumb ? `<img src="${p.thumb}">` : ''}</div>
+        <div class="meta">
+          <div class="name">${esc(p.name)}</div>
+          <div class="info">${p.cols}×${p.rows} · ${esc(BRANDS[p.brand] ? BRANDS[p.brand].name : '')}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================
+// 作品页渲染
+// ============================================
+function renderWorks() {
+  const grid = document.getElementById('worksGrid');
+  const empty = document.getElementById('worksEmpty');
+  const ids = Object.keys(works).sort((a, b) => works[b].createdAt - works[a].createdAt);
+  if (ids.length === 0) {
+    grid.innerHTML = '';
+    empty.innerHTML = emptyStateHTML('image', '还没有作品', '完成拼装的图纸可归档到这里');
+    return;
+  }
+  empty.innerHTML = '';
+  grid.innerHTML = ids.map(id => {
+    const w = works[id];
+    return `
+      <div class="pattern-card" onclick="openWorkDetail('${id}')">
+        <div class="thumb">${w.thumb ? `<img src="${w.thumb}">` : ''}</div>
+        <div class="meta">
+          <div class="name">${esc(w.name)}</div>
+          <div class="info">${esc(new Date(w.createdAt).toLocaleDateString('zh-CN'))}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================
+// 我的页渲染
+// ============================================
+function renderMe() {
+  // 色号总数
+  const total = Object.values(BRANDS).reduce((s, b) => s + b.colors.length, 0);
+  document.getElementById('aboutColorCount').textContent = total + ' 种';
+  // 默认品牌下拉
+  const sel = document.getElementById('defaultBrandSelect');
+  sel.innerHTML = Object.values(BRANDS).map(b =>
+    `<option value="${b.id}" ${b.id === config.defaultBrand ? 'selected' : ''}>${esc(b.name)}</option>`
+  ).join('');
+  document.getElementById('defaultBrandLabel').textContent = BRANDS[config.defaultBrand].name;
+}
+
+function setDefaultBrand(bid) {
+  config.defaultBrand = bid;
+  saveConfig();
+  renderMe();
+  toast('默认品牌已设为 ' + BRANDS[bid].name, 'success');
+}
+
+// ============================================
+// FAB 点击（图纸页新建图纸）
+// ============================================
+function onFabClick() {
+  openPatternCreate();
+}
+
+// ============================================
+// 搜索（库存色号）
+// ============================================
+function openSearchModal() {
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">搜索色号</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <input class="input" id="searchInput" placeholder="输入色号或颜色名，如 S-05 或 红色" oninput="doSearchColor(this.value)">
+      </div>
+      <div id="searchResults" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('searchInput').focus(), 100);
+}
+
+function currentOverlay() { return document.querySelector('.modal-overlay:last-child'); }
+
+function doSearchColor(q) {
+  q = (q || '').trim().toLowerCase();
+  const box = document.getElementById('searchResults');
+  if (!q) { box.innerHTML = '<p class="text-muted text-sm">输入关键字搜索色号库</p>'; return; }
+  const results = [];
+  for (const brand of Object.values(BRANDS)) {
+    for (const c of brand.colors) {
+      if (c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) {
+        results.push({ ...c, brandName: brand.name, brandId: brand.id });
+      }
+    }
+    if (results.length > 100) break;
+  }
+  if (results.length === 0) {
+    box.innerHTML = '<p class="text-muted text-sm">未找到匹配的色号</p>';
+    return;
+  }
+  box.innerHTML = results.slice(0, 100).map(c => `
+    <div class="swatch-item">
+      <div class="color-dot" style="background:${c.hex}"></div>
+      <div class="flex-1">
+        <div style="font-weight:600">${esc(c.code)} <span class="text-muted text-sm">${esc(c.name)}</span></div>
+        <div class="text-xs text-muted">${esc(c.brandName)} · ${c.hex}</div>
+      </div>
+      ${inventory[c.brandId + ':' + c.code] ? `<span class="badge badge-need">库存 ${inventory[c.brandId + ':' + c.code].qty}</span>` : `<span class="badge badge-info">未入库</span>`}
+    </div>
+  `).join('');
+}
+
+// ============================================
+// 数据导入导出
+// ============================================
+function exportData() {
+  const data = {
+    app: '拼豆工坊', version: '1.0.0',
+    exportedAt: new Date().toISOString(),
+    inventory, patterns, works, config
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '拼豆工坊数据备份_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('数据已导出', 'success');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      showConfirm('导入数据', '将覆盖当前的库存、图纸和作品数据，确定继续吗？', () => {
+        if (data.inventory) inventory = migrateInventory(data.inventory);
+        if (data.patterns) patterns = migratePatterns(data.patterns);
+        if (data.works) works = data.works;
+        if (data.config && data.config.defaultBrand) { config.defaultBrand = data.config.defaultBrand; }
+        saveInventory(); savePatterns(); saveWorks(); saveConfig();
+        switchPage(currentPage);
+        toast('数据导入成功', 'success');
+      }, '覆盖导入');
+    } catch (err) {
+      toast('文件格式错误，导入失败', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============================================
+// 新建图纸入口
+// ============================================
+function openPatternCreate() {
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">新建图纸</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn btn-primary btn-lg" onclick="closeModalEl(currentOverlay()); openRecognize()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        智能识别图片
+      </button>
+      <p class="text-sm text-muted" style="margin-top:-4px">导入图片自动转拼豆图纸，匹配色号、统计用量</p>
+      <button class="btn btn-secondary btn-lg" onclick="closeModalEl(currentOverlay()); openCreateEditor()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        手动创作图纸
+      </button>
+      <p class="text-sm text-muted" style="margin-top:-4px">空白画布自由绘制像素拼豆图案</p>
+    </div>
+  `);
+}
+
+// ============================================
+// M2 · 图纸识别
+// ============================================
+let recognizeState = { img: null, cols: 29, rows: 29, brand: config.defaultBrand };
+
+function openRecognize() {
+  recognizeState = { img: null, cols: 29, rows: 29, brand: config.defaultBrand, maxColors: 0 };
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">智能识别图纸</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">导入图片</label>
+        <input type="file" id="recFile" accept="image/*" class="input" onchange="onRecFile(event)" style="padding:10px">
+      </div>
+      <div id="recPreview" class="canvas-wrap" style="min-height:160px;display:none">
+        <canvas id="recPreviewCanvas" style="max-height:200px"></canvas>
+      </div>
+      <div class="field">
+        <label class="field-label">目标品牌</label>
+        <select class="select" id="recBrand" onchange="recognizeState.brand=this.value">
+          ${Object.values(BRANDS).map(b => `<option value="${b.id}" ${b.id === recognizeState.brand ? 'selected' : ''}>${esc(b.name)} (${b.colors.length}色)</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">图纸尺寸（钉数）</label>
+        <div class="preset-grid" id="recSizeGrid"></div>
+      </div>
+      <div class="field">
+        <label class="field-label">颜色数量上限（0=不限，颜色越少越简洁）</label>
+        <input type="number" class="input" id="recMaxColors" value="0" min="0" max="64" onchange="recognizeState.maxColors=Number(this.value)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModalEl(currentOverlay())">取消</button>
+      <button class="btn btn-primary" style="flex:1" id="recStartBtn" onclick="runRecognize()" disabled>开始识别</button>
+    </div>
+  `);
+  // 尺寸预设
+  const sizes = [
+    { c: 15, r: 15, label: '15×15', sub: '小型' },
+    { c: 29, r: 29, label: '29×29', sub: '标准板' },
+    { c: 50, r: 50, label: '50×50', sub: '中图' },
+    { c: 80, r: 80, label: '80×80', sub: '大图' },
+    { c: 100, r: 100, label: '100×100', sub: '超大' },
+    { c: 0, r: 0, label: '自定义', sub: '手动' }
+  ];
+  document.getElementById('recSizeGrid').innerHTML = sizes.map((s, i) =>
+    `<button class="preset-btn ${i === 1 ? 'active' : ''}" data-i="${i}" onclick="pickRecSize(${i})">${s.label}<small>${s.sub}</small></button>`
+  ).join('');
+}
+
+function pickRecSize(i) {
+  const sizes = [
+    { c: 15, r: 15 }, { c: 29, r: 29 }, { c: 50, r: 50 },
+    { c: 80, r: 80 }, { c: 100, r: 100 }, { c: 0, r: 0 }
+  ];
+  document.querySelectorAll('#recSizeGrid .preset-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`#recSizeGrid .preset-btn[data-i="${i}"]`).classList.add('active');
+  if (i === 5) {
+    // 自定义
+    const cv = prompt('请输入宽×高，例如 60,40', '60,40');
+    if (cv) {
+      const parts = cv.split(/[×x*,]/).map(s => parseInt(s.trim()));
+      if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
+        recognizeState.cols = parts[0]; recognizeState.rows = parts[1];
+        return;
+      }
+    }
+    recognizeState.cols = 29; recognizeState.rows = 29;
+  } else {
+    recognizeState.cols = sizes[i].c; recognizeState.rows = sizes[i].r;
+  }
+}
+
+function onRecFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      recognizeState.img = img;
+      const wrap = document.getElementById('recPreview');
+      const cv = document.getElementById('recPreviewCanvas');
+      wrap.style.display = 'grid';
+      // 适配预览
+      const maxW = 280;
+      const scale = Math.min(1, maxW / img.width);
+      cv.width = img.width * scale;
+      cv.height = img.height * scale;
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      document.getElementById('recStartBtn').disabled = false;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// 执行识别：像素采样 → 色号匹配
+function runRecognize() {
+  const img = recognizeState.img;
+  if (!img) return;
+  const cols = recognizeState.cols, rows = recognizeState.rows;
+  const brandId = recognizeState.brand;
+  const maxColors = recognizeState.maxColors || 0;
+
+  // 用离屏 canvas 把图片缩放到 cols×rows 采样
+  const sampler = document.createElement('canvas');
+  sampler.width = cols; sampler.height = rows;
+  const sctx = sampler.getContext('2d');
+  // cover 拉伸（裁切填充），保持主体
+  const scale = Math.max(cols / img.width, rows / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  sctx.drawImage(img, (cols - dw) / 2, (rows - dh) / 2, dw, dh);
+  const data = sctx.getImageData(0, 0, cols, rows).data;
+
+  // 第一遍：每像素匹配色号（带缓存，相同颜色不重复计算）
+  const cache = {};
+  const matched = new Array(cols * rows);
+  for (let i = 0; i < cols * rows; i++) {
+    const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2], a = data[i * 4 + 3];
+    // 透明像素当空格
+    if (a < 30) { matched[i] = null; continue; }
+    const key = (r << 16) | (g << 8) | b;
+    if (!cache[key]) {
+      cache[key] = matchColor(r, g, b, brandId);
+    }
+    matched[i] = cache[key].code;
+  }
+
+  // 第二遍（可选）：颜色数量上限 —— 取用量最多的 N 个色号，其余归并到最近
+  let grid = matched;
+  if (maxColors > 0) {
+    const usage = {};
+    matched.forEach(code => { if (code) usage[code] = (usage[code] || 0) + 1; });
+    const topCodes = Object.keys(usage).sort((a, b) => usage[b] - usage[a]).slice(0, maxColors);
+    const topSet = new Set(topCodes);
+    const brand = BRANDS[brandId];
+    grid = matched.map((code, i) => {
+      if (!code) return null;
+      if (topSet.has(code)) return code;
+      // 归并到 topCodes 中最近色号
+      const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+      const target = rgbToLab(r, g, b);
+      let best = topCodes[0], bestD = Infinity;
+      for (const tc of topCodes) {
+        const c = brand.colors.find(x => x.code === tc);
+        if (!c) continue;
+        const d = ciede2000(target, c.lab);
+        if (d < bestD) { bestD = d; best = tc; }
+      }
+      return best;
+    });
+  }
+
+  // 生成图纸对象
+  const p = newPattern({
+    name: '识别图纸 ' + new Date().toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    brand: brandId, cols, rows, grid, source: 'recognize'
+  });
+  p.thumb = patternToThumb(p);
+  patterns[p.id] = p;
+  savePatterns();
+  closeModalEl(currentOverlay());
+  toast('识别完成，共 ' + Object.keys(countUsage(p)).length + ' 种色号', 'success');
+  openPatternDetail(p.id);
+}
+
+// ============================================
+// 图纸详情（菜单）
+// ============================================
+function openPatternMenu(id) {
+  currentEditPatternId = id;
+  const p = patterns[id];
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${esc(p.name)}</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="display:flex;gap:12px;align-items:center">
+        <div style="width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--n-100)">${p.thumb ? `<img src="${p.thumb}" style="width:100%;height:100%;object-fit:contain">` : ''}</div>
+        <div>
+          <div style="font-weight:600">${esc(p.name)}</div>
+          <div class="text-sm text-muted">${p.cols}×${p.rows} · ${esc(BRANDS[p.brand].name)} · ${p.source === 'recognize' ? '识别' : '创作'}</div>
+          <div class="text-xs text-muted">${Object.keys(countUsage(p)).length} 种色号 · 共 ${countUsage(p) ? Object.values(countUsage(p)).reduce((a,b)=>a+b,0) : 0} 颗</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="closeModalEl(currentOverlay()); openAssembler('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        开始拼装
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="open3DPreview('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        3D 立体预览
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="closeModalEl(currentOverlay()); openPatternDetail('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        查看色号清单
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="closeModalEl(currentOverlay()); openCreateEditor('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        编辑图纸
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="exportPatternPNG('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        导出高清图纸
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="exportUsageList('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>
+        导出用量清单
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="openSplitExport('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        分板切割导出
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="openBleConnect('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+        蓝牙下发到智能板
+      </button>
+      <button class="btn btn-danger btn-block" onclick="deletePattern('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        删除图纸
+      </button>
+    </div>
+  `);
+}
+
+function deletePattern(id) {
+  showConfirm('删除图纸', '删除后无法恢复，确定删除这张图纸吗？', () => {
+    delete patterns[id];
+    savePatterns();
+    closeModalEl(currentOverlay());
+    renderPatterns();
+    toast('已删除', 'success');
+  }, '删除');
+}
+
+// ============================================
+// 图纸详情：色号清单 + 用量统计 + 库存对比
+// ============================================
+function openPatternDetail(id) {
+  currentEditPatternId = id;
+  const p = patterns[id];
+  const usage = countUsage(p);
+  const codes = Object.keys(usage).sort((a, b) => usage[b] - usage[a]);
+  const maxCount = codes.length ? usage[codes[0]] : 1;
+
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">色号清单</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="card mb-3" style="display:flex;justify-content:space-between;text-align:center">
+        <div style="flex:1"><div class="numeric" style="font-size:20px;font-weight:800">${codes.length}</div><div class="text-xs text-muted">色号种类</div></div>
+        <div style="flex:1"><div class="numeric" style="font-size:20px;font-weight:800">${Object.values(usage).reduce((a,b)=>a+b,0)}</div><div class="text-xs text-muted">总豆数</div></div>
+        <div style="flex:1"><div class="numeric" style="font-size:20px;font-weight:800" id="lackCount">-</div><div class="text-xs text-muted">缺色数</div></div>
+      </div>
+      <div id="usageList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-block" onclick="deductPatternFromInventory('${id}')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        完成拼装并扣减库存
+      </button>
+    </div>
+  `);
+
+  // 渲染清单（含库存对比）
+  let lackNum = 0;
+  document.getElementById('usageList').innerHTML = codes.map(code => {
+    const c = findColor(p.brand, code);
+    const need = usage[code];
+    const inv = inventory[p.brand + ':' + code];
+    const have = inv ? inv.qty : 0;
+    const status = have >= need ? 'need' : 'lack';
+    if (status === 'lack') lackNum++;
+    const pct = Math.min(100, (need / maxCount) * 100);
+    return `
+      <div class="swatch-item">
+        <div class="color-dot" style="background:${c ? c.hex : '#ccc'}"></div>
+        <div class="flex-1">
+          <div style="font-weight:600">${esc(code)} <span class="text-muted text-sm">${esc(c ? c.name : '')}</span></div>
+          <div class="usage-bar mt-2"><div style="width:${pct}%"></div></div>
+          <div class="text-xs text-muted mt-2">需要 <b style="color:var(--n-800)">${need}</b> · 库存 <b style="color:${status === 'lack' ? 'var(--s-lack)' : 'var(--s-need)'}">${have}</b> ${status === 'lack' ? `<span class="badge badge-lack">缺 ${need - have}</span>` : '<span class="badge badge-need">够</span>'}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('lackCount').textContent = lackNum;
+}
+
+// 完成拼装：扣减库存 + 归档作品
+function deductPatternFromInventory(id) {
+  const p = patterns[id];
+  const usage = countUsage(p);
+  showConfirm('完成拼装', '将从库存扣减用豆量，并把图纸归档到「作品」。确定完成拼装吗？', () => {
+    for (const code in usage) {
+      const key = p.brand + ':' + code;
+      if (inventory[key]) {
+        inventory[key].qty = Math.max(0, inventory[key].qty - usage[code]);
+      }
+    }
+    saveInventory();
+    // 归档作品
+    const w = {
+      id: uid(), name: p.name, brand: p.brand, cols: p.cols, rows: p.rows,
+      grid: p.grid.slice(), thumb: p.thumb, createdAt: Date.now()
+    };
+    works[w.id] = w;
+    saveWorks();
+    closeModalEl(currentOverlay());
+    renderInventory();
+    toast('完成拼装！库存已扣减，作品已归档', 'success');
+  }, '完成');
+}
+
+// ============================================
+// M3 · 图纸创作画布
+// ============================================
+let editorState = null;
+
+function openCreateEditor(id) {
+  let p;
+  if (id && patterns[id]) {
+    p = patterns[id];
+  } else {
+    // 新建：先问尺寸
+    const overlay = openModal(`
+      <div class="modal-header"><div class="modal-title">新建创作图纸</div>
+        <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label">品牌</label>
+          <select class="select" id="newBrand">
+            ${Object.values(BRANDS).map(b => `<option value="${b.id}" ${b.id === config.defaultBrand ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">画布尺寸（钉数）</label>
+          <div class="preset-grid" id="newSizeGrid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-block" onclick="confirmNewPattern()">创建</button>
+      </div>
+    `);
+    const sizes = [
+      { c: 15, r: 15, label: '15×15' }, { c: 29, r: 29, label: '29×29' },
+      { c: 50, r: 50, label: '50×50' }, { c: 80, r: 80, label: '80×80' },
+      { c: 100, r: 100, label: '100×100' }, { c: 0, r: 0, label: '自定义' }
+    ];
+    window._newSizeIdx = 1;
+    document.getElementById('newSizeGrid').innerHTML = sizes.map((s, i) =>
+      `<button class="preset-btn ${i === 1 ? 'active' : ''}" data-i="${i}" onclick="pickNewSize(${i})">${s.label}</button>`
+    ).join('');
+    window._newSizes = sizes;
+    return;
+  }
+  launchEditor(p);
+}
+
+function pickNewSize(i) {
+  window._newSizeIdx = i;
+  document.querySelectorAll('#newSizeGrid .preset-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`#newSizeGrid .preset-btn[data-i="${i}"]`).classList.add('active');
+}
+
+function confirmNewPattern() {
+  const sizes = window._newSizes;
+  let idx = window._newSizeIdx;
+  let cols, rows;
+  if (idx === 5) {
+    const cv = prompt('请输入宽×高，例如 60,40', '60,40');
+    if (!cv) return;
+    const parts = cv.split(/[×x*,]/).map(s => parseInt(s.trim()));
+    if (parts.length !== 2 || parts[0] <= 0 || parts[1] <= 0) { toast('尺寸格式错误', 'error'); return; }
+    cols = parts[0]; rows = parts[1];
+  } else {
+    cols = sizes[idx].c; rows = sizes[idx].r;
+  }
+  const brand = document.getElementById('newBrand').value;
+  const p = newPattern({ brand, cols, rows, source: 'create' });
+  closeModalEl(currentOverlay());
+  launchEditor(p);
+}
+
+function launchEditor(p) {
+  currentEditPatternId = p.id;
+  if (!patterns[p.id]) { patterns[p.id] = p; savePatterns(); }
+  // 全屏编辑器
+  const overlay = openModal(`
+    <div class="modal" style="max-width:none;height:100vh;border-radius:0;display:flex;flex-direction:column">
+      <div class="modal-header">
+        <button class="icon-btn" onclick="onEditorBack()">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="modal-title" style="flex:1" id="editorTitle">${esc(p.name)}</div>
+        <button class="icon-btn" onclick="openColorPicker()" title="调色板">
+          <div class="color-dot color-dot-sm" id="editorCurrentColor" style="width:22px;height:22px"></div>
+        </button>
+      </div>
+      <div style="padding:8px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch">
+        <div class="toolbar mb-2" id="editorTools"></div>
+        <div class="canvas-wrap" id="editorCanvasWrap">
+          <canvas id="editorCanvas"></canvas>
+        </div>
+      </div>
+      <div style="padding:8px;border-top:1px solid var(--n-200)">
+        <div class="palette" id="editorPalette"></div>
+      </div>
+    </div>
+  `);
+  overlay.style.padding = '0';
+
+  editorState = {
+    pattern: p,
+    tool: 'pen',       // pen / fill / eraser / picker
+    color: null,        // 当前色号 code
+    drawing: false,
+    history: [p.grid.slice()],
+    historyIdx: 0,
+    cellSize: 0
+  };
+
+  renderEditorTools();
+  renderEditorPalette();
+  drawEditorCanvas();
+  bindEditorEvents();
+  updateEditorCurrentColor();
+}
+
+function renderEditorTools() {
+  const tools = [
+    { id: 'pen', svg: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>' },
+    { id: 'fill', svg: '<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>' },
+    { id: 'picker', svg: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>' },
+    { id: 'eraser', svg: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>' }
+  ];
+  document.getElementById('editorTools').innerHTML = tools.map(t =>
+    `<button class="tool-btn ${editorState.tool === t.id ? 'active' : ''}" onclick="setEditorTool('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.svg}</svg></button>`
+  ).join('') + `
+    <button class="tool-btn" onclick="editorUndo()" title="撤销"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></button>
+    <button class="tool-btn" onclick="editorRedo()" title="重做"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg></button>
+    <button class="tool-btn" onclick="editorMirror('h')" title="水平镜像"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/></svg></button>
+    <button class="tool-btn" onclick="editorMirror('v')" title="垂直镜像"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="m7 8 5-5 5 5"/><path d="m7 16 5 5 5-5"/></svg></button>
+    <button class="tool-btn" onclick="editorClear()" title="清空"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+    <button class="tool-btn" onclick="editorRename()" title="重命名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+  `;
+}
+
+function renderEditorPalette() {
+  const brand = BRANDS[editorState.pattern.brand];
+  const pal = document.getElementById('editorPalette');
+  pal.innerHTML = brand.colors.map(c =>
+    `<div class="palette-swatch ${editorState.color === c.code ? 'selected' : ''}" style="background:${c.hex}" title="${esc(c.code)} ${esc(c.name)}" onclick="setEditorColor('${esc(c.code)}')"></div>`
+  ).join('');
+}
+
+function setEditorTool(t) {
+  editorState.tool = t;
+  renderEditorTools();
+}
+
+function setEditorColor(code) {
+  editorState.color = code;
+  renderEditorPalette();
+  updateEditorCurrentColor();
+}
+
+function updateEditorCurrentColor() {
+  const el = document.getElementById('editorCurrentColor');
+  if (!el) return;
+  const c = editorState.color ? findColor(editorState.pattern.brand, editorState.color) : null;
+  el.style.background = c ? c.hex : 'transparent';
+  el.style.border = c ? '2px solid #fff' : '2px dashed var(--n-300)';
+}
+
+function drawEditorCanvas() {
+  const p = editorState.pattern;
+  const wrap = document.getElementById('editorCanvasWrap');
+  const cv = document.getElementById('editorCanvas');
+  // 自适应：取容器宽与视口小者
+  const maxW = Math.min(wrap.clientWidth - 4, window.innerWidth - 24, 560);
+  const cell = Math.max(6, Math.floor(maxW / p.cols));
+  editorState.cellSize = cell;
+  cv.width = cell * p.cols;
+  cv.height = cell * p.rows;
+  const ctx = cv.getContext('2d');
+  // 棋盘底
+  for (let y = 0; y < p.rows; y++) {
+    for (let x = 0; x < p.cols; x++) {
+      ctx.fillStyle = (x + y) % 2 === 0 ? '#fff' : '#f3f4f6';
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+  // 豆子
+  for (let y = 0; y < p.rows; y++) {
+    for (let x = 0; x < p.cols; x++) {
+      const code = p.grid[y * p.cols + x];
+      if (!code) continue;
+      const c = findColor(p.brand, code);
+      ctx.fillStyle = c ? c.hex : '#ccc';
+      ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+    }
+  }
+  // 网格线（cell 较大时显示）
+  if (cell >= 10) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= p.cols; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, cv.height); ctx.stroke();
+    }
+    for (let i = 0; i <= p.rows; i++) {
+      ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(cv.width, i * cell); ctx.stroke();
+    }
+  }
+}
+
+function bindEditorEvents() {
+  const cv = document.getElementById('editorCanvas');
+  const getPos = (e) => {
+    const rect = cv.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    const sx = cv.width / rect.width, sy = cv.height / rect.height;
+    const px = ((t.clientX - rect.left) * sx) / editorState.cellSize | 0;
+    const py = ((t.clientY - rect.top) * sy) / editorState.cellSize | 0;
+    return { x: clamp(px, 0, editorState.pattern.cols - 1), y: clamp(py, 0, editorState.pattern.rows - 1) };
+  };
+  const onStart = (e) => {
+    e.preventDefault();
+    const { x, y } = getPos(e);
+    const tool = editorState.tool;
+    if (tool === 'fill') {
+      editorPushHistory();
+      floodFill(x, y, editorState.color);
+      drawEditorCanvas();
+      return;
+    }
+    editorState.drawing = true;
+    applyEditorCell(x, y, true);
+  };
+  const onMove = (e) => {
+    if (!editorState.drawing) return;
+    e.preventDefault();
+    const { x, y } = getPos(e);
+    applyEditorCell(x, y, false);
+  };
+  const onEnd = () => {
+    if (editorState.drawing) {
+      editorState.drawing = false;
+      editorPushHistory();
+    }
+  };
+  cv.addEventListener('mousedown', onStart);
+  cv.addEventListener('mousemove', onMove);
+  cv.addEventListener('mouseup', onEnd);
+  cv.addEventListener('mouseleave', onEnd);
+  cv.addEventListener('touchstart', onStart, { passive: false });
+  cv.addEventListener('touchmove', onMove, { passive: false });
+  cv.addEventListener('touchend', onEnd);
+}
+
+function applyEditorCell(x, y, isFirst) {
+  const p = editorState.pattern;
+  const idx = y * p.cols + x;
+  const tool = editorState.tool;
+  let newVal = p.grid[idx];
+  if (tool === 'pen') newVal = editorState.color;
+  else if (tool === 'eraser') newVal = null;
+  else if (tool === 'picker') {
+    if (p.grid[idx]) { setEditorColor(p.grid[idx]); setEditorTool('pen'); }
+    return;
+  } else return;
+  if (p.grid[idx] !== newVal) {
+    p.grid[idx] = newVal;
+    drawEditorCanvas();
+  }
+}
+
+// 泛洪填充
+function floodFill(sx, sy, newCode) {
+  const p = editorState.pattern;
+  const target = p.grid[sy * p.cols + sx];
+  if (target === newCode) return;
+  const stack = [[sx, sy]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || y < 0 || x >= p.cols || y >= p.rows) continue;
+    if (p.grid[y * p.cols + x] !== target) continue;
+    p.grid[y * p.cols + x] = newCode;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+}
+
+function editorPushHistory() {
+  const p = editorState.pattern;
+  // 截断未来历史
+  editorState.history = editorState.history.slice(0, editorState.historyIdx + 1);
+  editorState.history.push(p.grid.slice());
+  if (editorState.history.length > 50) editorState.history.shift();
+  else editorState.historyIdx++;
+  savePatterns();
+}
+
+function editorUndo() {
+  if (editorState.historyIdx <= 0) { toast('没有可撤销的操作', 'warn'); return; }
+  editorState.historyIdx--;
+  editorState.pattern.grid = editorState.history[editorState.historyIdx].slice();
+  drawEditorCanvas();
+  savePatterns();
+}
+
+function editorRedo() {
+  if (editorState.historyIdx >= editorState.history.length - 1) { toast('没有可重做的操作', 'warn'); return; }
+  editorState.historyIdx++;
+  editorState.pattern.grid = editorState.history[editorState.historyIdx].slice();
+  drawEditorCanvas();
+  savePatterns();
+}
+
+function editorMirror(axis) {
+  editorPushHistory();
+  const p = editorState.pattern;
+  const g = p.grid;
+  const ng = new Array(g.length);
+  for (let y = 0; y < p.rows; y++) {
+    for (let x = 0; x < p.cols; x++) {
+      if (axis === 'h') ng[y * p.cols + (p.cols - 1 - x)] = g[y * p.cols + x];
+      else ng[(p.rows - 1 - y) * p.cols + x] = g[y * p.cols + x];
+    }
+  }
+  p.grid = ng;
+  drawEditorCanvas();
+  savePatterns();
+  toast(axis === 'h' ? '已水平镜像' : '已垂直镜像', 'success');
+}
+
+function editorClear() {
+  showConfirm('清空画布', '将清空所有像素，确定吗？', () => {
+    editorPushHistory();
+    editorState.pattern.grid = new Array(editorState.pattern.cols * editorState.pattern.rows).fill(null);
+    drawEditorCanvas();
+    savePatterns();
+  }, '清空');
+}
+
+function editorRename() {
+  const name = prompt('图纸名称', editorState.pattern.name);
+  if (name && name.trim()) {
+    editorState.pattern.name = name.trim();
+    document.getElementById('editorTitle').textContent = name.trim();
+    savePatterns();
+  }
+}
+
+function onEditorBack() {
+  // 保存缩略图后返回
+  if (currentEditPatternId && patterns[currentEditPatternId]) {
+    refreshPatternThumb(currentEditPatternId);
+  }
+  editorState = null;
+  closeModalEl(currentOverlay());
+  renderPatterns();
+}
+
+// 调色板大弹窗
+function openColorPicker() {
+  const brand = BRANDS[editorState.pattern.brand];
+  const q = '';
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">选择色号</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><input class="input" id="pickerSearch" placeholder="搜索色号/颜色名" oninput="filterPicker(this.value)"></div>
+      <div id="pickerGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px"></div>
+    </div>
+  `);
+  window._renderPicker = () => {
+    const kw = (document.getElementById('pickerSearch').value || '').trim().toLowerCase();
+    document.getElementById('pickerGrid').innerHTML = brand.colors
+      .filter(c => !kw || c.code.toLowerCase().includes(kw) || c.name.toLowerCase().includes(kw))
+      .map(c => `
+        <button class="swatch-item" style="flex-direction:column;text-align:center;padding:8px;${editorState.color === c.code ? 'border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary)' : ''}" onclick="pickColorFromPicker('${esc(c.code)}')">
+          <div class="color-dot" style="background:${c.hex};width:36px;height:36px;margin-bottom:4px"></div>
+          <div class="text-xs" style="font-weight:600">${esc(c.code)}</div>
+          <div class="text-xs text-muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64px">${esc(c.name)}</div>
+        </button>
+      `).join('');
+  };
+  window._renderPicker();
+}
+
+function filterPicker() { window._renderPicker(); }
+
+function pickColorFromPicker(code) {
+  setEditorColor(code);
+  closeModalEl(currentOverlay());
+}
+
+// ============================================
+// M5 · 拼装辅助
+// ============================================
+let assemblerState = null;
+
+function openAssembler(id) {
+  const p = patterns[id];
+  if (!p) return;
+  currentEditPatternId = id;
+  const usage = countUsage(p);
+  const codes = Object.keys(usage).sort((a, b) => usage[b] - usage[a]);
+  // 恢复进度
+  if (!Array.isArray(p.progress)) p.progress = [];
+  const progressSet = new Set(p.progress);
+
+  const overlay = openModal(`
+    <div class="modal" style="max-width:none;height:100vh;border-radius:0;display:flex;flex-direction:column">
+      <div class="modal-header">
+        <button class="icon-btn" onclick="onAssemblerBack()">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="modal-title" style="flex:1">${esc(p.name)}</div>
+        <span class="badge badge-info" id="asmProgressBadge">${progressSet.size}/${p.cols * p.rows}</span>
+      </div>
+      <div style="padding:8px;display:flex;gap:6px;overflow-x:auto" id="asmColorBar"></div>
+      <div style="padding:8px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch">
+        <div class="canvas-wrap" id="asmCanvasWrap">
+          <canvas id="asmCanvas"></canvas>
+        </div>
+        <div class="text-xs text-muted" style="text-align:center;margin-top:8px">点击格子标记已拼。下方选择色号可高亮该色位置。</div>
+      </div>
+    </div>
+  `);
+  overlay.style.padding = '0';
+
+  assemblerState = { pattern: p, codes, usage, highlight: null, progressSet, cellSize: 0 };
+
+  renderAsmColorBar();
+  drawAssembler();
+  bindAssemblerEvents();
+}
+
+function renderAsmColorBar() {
+  const bar = document.getElementById('asmColorBar');
+  const s = assemblerState;
+  bar.innerHTML =
+    `<button class="swatch-item" style="min-width:auto;padding:6px 10px;${s.highlight === null ? 'border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary)' : ''}" onclick="setAsmHighlight(null)">
+      <div class="text-xs" style="font-weight:600">全部</div>
+    </button>` +
+    s.codes.map(code => {
+      const c = findColor(s.pattern.brand, code);
+      const done = countAsmColorDone(code);
+      return `
+        <button class="swatch-item" style="min-width:auto;padding:6px 10px;flex-direction:row;gap:6px;${s.highlight === code ? 'border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary)' : ''}" onclick="setAsmHighlight('${esc(code)}')">
+          <div class="color-dot color-dot-sm" style="background:${c ? c.hex : '#ccc'}"></div>
+          <div class="text-xs" style="font-weight:600">${done}/${s.usage[code]}</div>
+        </button>`;
+    }).join('');
+}
+
+function countAsmColorDone(code) {
+  const s = assemblerState;
+  const p = s.pattern;
+  let done = 0;
+  for (let i = 0; i < p.grid.length; i++) {
+    if (p.grid[i] === code && s.progressSet.has(i)) done++;
+  }
+  return done;
+}
+
+function setAsmHighlight(code) {
+  assemblerState.highlight = code;
+  renderAsmColorBar();
+  drawAssembler();
+}
+
+function drawAssembler() {
+  const s = assemblerState;
+  const p = s.pattern;
+  const wrap = document.getElementById('asmCanvasWrap');
+  const cv = document.getElementById('asmCanvas');
+  const maxW = Math.min(wrap.clientWidth - 4, window.innerWidth - 24, 560);
+  const cell = Math.max(6, Math.floor(maxW / p.cols));
+  s.cellSize = cell;
+  cv.width = cell * p.cols;
+  cv.height = cell * p.rows;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < p.rows; y++) {
+    for (let x = 0; x < p.cols; x++) {
+      const idx = y * p.cols + x;
+      const code = p.grid[idx];
+      if (!code) continue;
+      const c = findColor(p.brand, code);
+      const done = s.progressSet.has(idx);
+      const dimmed = s.highlight && code !== s.highlight;
+      ctx.globalAlpha = dimmed ? 0.18 : 1;
+      ctx.fillStyle = c ? c.hex : '#ccc';
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+      // 高亮选中色描边
+      if (s.highlight && code === s.highlight) {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+      }
+      ctx.globalAlpha = 1;
+      // 已拼标记：打勾遮罩
+      if (done) {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(x * cell, y * cell, cell, cell);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = Math.max(1.5, cell / 6);
+        ctx.beginPath();
+        ctx.moveTo(x * cell + cell * 0.25, y * cell + cell * 0.5);
+        ctx.lineTo(x * cell + cell * 0.45, y * cell + cell * 0.7);
+        ctx.lineTo(x * cell + cell * 0.75, y * cell + cell * 0.3);
+        ctx.stroke();
+      }
+    }
+  }
+  // 网格线
+  if (cell >= 10) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= p.cols; i++) { ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, cv.height); ctx.stroke(); }
+    for (let i = 0; i <= p.rows; i++) { ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(cv.width, i * cell); ctx.stroke(); }
+  }
+}
+
+function bindAssemblerEvents() {
+  const cv = document.getElementById('asmCanvas');
+  const getIdx = (e) => {
+    const rect = cv.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    const sx = cv.width / rect.width, sy = cv.height / rect.height;
+    const px = ((t.clientX - rect.left) * sx) / assemblerState.cellSize | 0;
+    const py = ((t.clientY - rect.top) * sy) / assemblerState.cellSize | 0;
+    const p = assemblerState.pattern;
+    if (px < 0 || py < 0 || px >= p.cols || py >= p.rows) return -1;
+    return py * p.cols + px;
+  };
+  let lastIdx = -1;
+  const onTap = (e) => {
+    e.preventDefault();
+    const idx = getIdx(e);
+    if (idx < 0) return;
+    if (idx === lastIdx) { lastIdx = -1; return; }
+    lastIdx = idx;
+    toggleAsmCell(idx);
+  };
+  const onMove = (e) => {
+    if (!e.touches || e.touches.length === 0) return;
+    // 拖动批量标记（只标记未拼的）
+    const idx = getIdx(e);
+    if (idx < 0 || idx === lastIdx) return;
+    lastIdx = idx;
+    const p = assemblerState.pattern;
+    if (p.grid[idx] && !assemblerState.progressSet.has(idx)) {
+      assemblerState.progressSet.add(idx);
+      p.progress = Array.from(assemblerState.progressSet);
+      drawAssembler();
+      updateAsmBadge();
+    }
+  };
+  cv.addEventListener('mousedown', onTap);
+  cv.addEventListener('touchstart', onTap, { passive: false });
+  cv.addEventListener('touchmove', onMove, { passive: false });
+}
+
+function toggleAsmCell(idx) {
+  const s = assemblerState;
+  const p = s.pattern;
+  if (!p.grid[idx]) return; // 空格不能标记
+  if (s.progressSet.has(idx)) s.progressSet.delete(idx);
+  else s.progressSet.add(idx);
+  p.progress = Array.from(s.progressSet);
+  savePatterns();
+  drawAssembler();
+  updateAsmBadge();
+  renderAsmColorBar();
+}
+
+function updateAsmBadge() {
+  const badge = document.getElementById('asmProgressBadge');
+  if (badge) badge.textContent = `${assemblerState.progressSet.size}/${assemblerState.pattern.cols * assemblerState.pattern.rows}`;
+}
+
+function onAssemblerBack() {
+  assemblerState = null;
+  closeModalEl(currentOverlay());
+  renderPatterns();
+}
+
+// ============================================
+// M7 · 导出（高清 PNG / 用量清单 PNG）
+// ============================================
+function renderPatternHighRes(id, cellSize) {
+  cellSize = cellSize || 20;
+  const p = patterns[id];
+  const cv = document.createElement('canvas');
+  cv.width = p.cols * cellSize;
+  cv.height = p.rows * cellSize;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < p.rows; y++) {
+    for (let x = 0; x < p.cols; x++) {
+      const code = p.grid[y * p.cols + x];
+      if (!code) continue;
+      const c = findColor(p.brand, code);
+      ctx.fillStyle = c ? c.hex : '#ccc';
+      ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+    }
+  }
+  // 网格
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= p.cols; i++) { ctx.beginPath(); ctx.moveTo(i * cellSize, 0); ctx.lineTo(i * cellSize, cv.height); ctx.stroke(); }
+  for (let i = 0; i <= p.rows; i++) { ctx.beginPath(); ctx.moveTo(0, i * cellSize); ctx.lineTo(cv.width, i * cellSize); ctx.stroke(); }
+  return cv;
+}
+
+function exportPatternPNG(id) {
+  const p = patterns[id];
+  const cv = renderPatternHighRes(id, 24);
+  cv.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = p.name + '_图纸.png';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('高清图纸已导出', 'success');
+  });
+}
+
+function exportUsageList(id) {
+  const p = patterns[id];
+  const usage = countUsage(p);
+  const codes = Object.keys(usage).sort((a, b) => usage[b] - usage[a]);
+  const brandName = BRANDS[p.brand].name;
+  // 渲染成图片
+  const lineH = 40;
+  const cv = document.createElement('canvas');
+  cv.width = 640;
+  cv.height = 100 + codes.length * lineH + 40;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#1f2937';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(p.name, 24, 40);
+  ctx.font = '15px sans-serif';
+  ctx.fillStyle = '#6b7280';
+  ctx.fillText(`${brandName} · ${p.cols}×${p.rows} · ${codes.length} 种色号 · 共 ${Object.values(usage).reduce((a, b) => a + b, 0)} 颗`, 24, 68);
+  codes.forEach((code, i) => {
+    const c = findColor(p.brand, code);
+    const y = 100 + i * lineH;
+    ctx.fillStyle = c ? c.hex : '#ccc';
+    ctx.fillRect(24, y - 22, 28, 28);
+    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeRect(24, y - 22, 28, 28);
+    ctx.fillStyle = '#1f2937';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(code, 64, y);
+    ctx.font = '14px sans-serif';
+    ctx.fillStyle = '#6b7280';
+    ctx.fillText(c ? c.name : '', 160, y);
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(usage[code] + ' 颗', cv.width - 24, y);
+    ctx.textAlign = 'left';
+  });
+  cv.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = p.name + '_用量清单.png';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('用量清单已导出', 'success');
+  });
+}
+
+// ============================================
+// 3D 立体预览（等距投影 isometric，圆豆/方豆切换）
+// ============================================
+let preview3DState = null;
+
+function open3DPreview(id) {
+  const p = patterns[id];
+  if (!p) return;
+  currentEditPatternId = id;
+  const overlay = openModal(`
+    <div class="modal" style="max-width:none;height:100vh;border-radius:0;display:flex;flex-direction:column">
+      <div class="modal-header">
+        <button class="icon-btn" onclick="closeModalEl(currentOverlay())">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="modal-title" style="flex:1">3D 立体预览</div>
+        <div class="seg" style="max-width:180px">
+          <button class="seg-btn active" data-shape="round" onclick="set3DShape('round')">圆豆</button>
+          <button class="seg-btn" data-shape="square" onclick="set3DShape('square')">方豆</button>
+        </div>
+      </div>
+      <div style="flex:1;overflow:hidden;background:linear-gradient(180deg,#f5f3f8 0%,#e8e6f0 100%);position:relative" id="p3dWrap">
+        <canvas id="p3dCanvas" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div style="padding:10px;border-top:1px solid var(--n-200);display:flex;gap:8px;align-items:center">
+        <span class="text-sm text-muted">豆高</span>
+        <input type="range" id="p3dHeight" min="2" max="14" value="6" style="flex:1" oninput="preview3DState.height=Number(this.value);draw3D()">
+        <button class="btn btn-sm btn-secondary" onclick="rotate3D()">旋转视角</button>
+        <button class="btn btn-sm btn-secondary" onclick="export3D('${id}')">导出图片</button>
+      </div>
+    </div>
+  `);
+  overlay.style.padding = '0';
+
+  preview3DState = { pattern: p, shape: 'round', height: 6, angle: 30 };
+  // 等下一帧 canvas 尺寸就绪
+  requestAnimationFrame(() => { draw3D(); bind3DRotate(); });
+}
+
+function set3DShape(shape) {
+  preview3DState.shape = shape;
+  document.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('active', b.dataset.shape === shape));
+  draw3D();
+}
+
+function rotate3D() {
+  preview3DState.angle = (preview3DState.angle + 15) % 360;
+  draw3D();
+}
+
+// 等距投影：把网格坐标 投影到屏幕坐标
+function isoProject(gx, gy, gz, cell, angle) {
+  // angle 控制水平旋转，标准等距用 30°
+  const a = angle * Math.PI / 180;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  // 网格中心化
+  const cx = gx, cy = gy;
+  const sx = (cx - cy) * cell * ca;
+  const sy = (cx + cy) * cell * sa * 0.5 - gz * cell * 0.4;
+  return { sx, sy };
+}
+
+function draw3D() {
+  const s = preview3DState;
+  if (!s) return;
+  const cv = document.getElementById('p3dCanvas');
+  const wrap = document.getElementById('p3dWrap');
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = wrap.clientWidth * dpr;
+  cv.height = wrap.clientHeight * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+
+  const p = s.pattern;
+  // cell 自适应
+  const span = p.cols + p.rows;
+  let cell = Math.min(W, H * 1.6) / (span * 1.1);
+  cell = Math.max(2, Math.min(cell, 22));
+  const angle = s.angle;
+  const beadH = s.height;
+
+  // 画布中心偏移
+  const center = isoProject(p.cols / 2, p.rows / 2, 0, cell, angle);
+  ctx.save();
+  ctx.translate(W / 2 - center.sx, H / 2 - center.sy + 40);
+
+  // 收集所有豆子，按深度排序（画家算法：远的先画）
+  // 深度 = gx + gy（等距投影里越大越靠前），加上 gz
+  const beads = [];
+  for (let y = 0; y < p.rows; y++) {
+    for (let x = 0; x < p.cols; x++) {
+      const code = p.grid[y * p.cols + x];
+      if (!code) continue;
+      const c = findColor(p.brand, code);
+      beads.push({ x, y, hex: c ? c.hex : '#ccc', depth: x + y });
+    }
+  }
+  beads.sort((a, b) => a.depth - b.depth);
+
+  // 画底板（一个等距矩形）
+  drawIsoBoard(ctx, p.cols, p.rows, cell, angle);
+
+  // 画每颗豆
+  for (const b of beads) {
+    drawIsoBead(ctx, b.x, b.y, cell, angle, beadH, b.hex, s.shape);
+  }
+  ctx.restore();
+}
+
+function drawIsoBoard(ctx, cols, rows, cell, angle) {
+  const a = angle * Math.PI / 180;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  const corners = [
+    isoProject(0, 0, 0, cell, angle),
+    isoProject(cols, 0, 0, cell, angle),
+    isoProject(cols, rows, 0, cell, angle),
+    isoProject(0, rows, 0, cell, angle)
+  ];
+  // 侧面厚度
+  const thick = cell * 0.5;
+  ctx.fillStyle = '#c9c4d4';
+  ctx.beginPath();
+  ctx.moveTo(corners[3].sx, corners[3].sy);
+  ctx.lineTo(corners[2].sx, corners[2].sy);
+  ctx.lineTo(corners[2].sx, corners[2].sy + thick);
+  ctx.lineTo(corners[3].sx, corners[3].sy + thick);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(corners[2].sx, corners[2].sy);
+  ctx.lineTo(corners[1].sx, corners[1].sy);
+  ctx.lineTo(corners[1].sx, corners[1].sy + thick);
+  ctx.lineTo(corners[2].sx, corners[2].sy + thick);
+  ctx.closePath();
+  ctx.fillStyle = '#b5afc4';
+  ctx.fill();
+  // 顶面
+  ctx.fillStyle = '#e5e2ee';
+  ctx.beginPath();
+  ctx.moveTo(corners[0].sx, corners[0].sy);
+  ctx.lineTo(corners[1].sx, corners[1].sy);
+  ctx.lineTo(corners[2].sx, corners[2].sy);
+  ctx.lineTo(corners[3].sx, corners[3].sy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+// 画一颗等距豆（圆柱体：顶面椭圆 + 侧面）
+function drawIsoBead(ctx, gx, gy, cell, angle, beadH, hex, shape) {
+  const top = isoProject(gx + 0.5, gy + 0.5, beadH, cell, angle);
+  const bottom = isoProject(gx + 0.5, gy + 0.5, 0, cell, angle);
+  const r = cell * 0.42;
+  const a = angle * Math.PI / 180;
+  const ry = r * Math.sin(a) * 0.5;  // 椭圆纵向半径
+
+  const col = hexToRgbObj(hex);
+  // 侧面（深色）
+  ctx.fillStyle = shade(col, -0.35);
+  ctx.beginPath();
+  ctx.ellipse(top.sx, top.sy, r, ry, 0, 0, Math.PI, false);
+  ctx.lineTo(bottom.sx + r, bottom.sy);
+  ctx.ellipse(bottom.sx, bottom.sy, r, ry, 0, 0, Math.PI, true);
+  ctx.closePath();
+  ctx.fill();
+
+  // 顶面
+  if (shape === 'square') {
+    // 方豆：画等距菱形顶面
+    const c = top;
+    ctx.fillStyle = hex;
+    ctx.beginPath();
+    ctx.moveTo(c.sx, c.sy - ry * 1.6);
+    ctx.lineTo(c.sx + r * 1.3, c.sy);
+    ctx.lineTo(c.sx, c.sy + ry * 1.6);
+    ctx.lineTo(c.sx - r * 1.3, c.sy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = shade(col, -0.2);
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  } else {
+    // 圆豆：椭圆顶面 + 高光
+    ctx.fillStyle = hex;
+    ctx.beginPath();
+    ctx.ellipse(top.sx, top.sy, r, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 高光
+    ctx.fillStyle = shade(col, 0.35);
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.ellipse(top.sx - r * 0.3, top.sy - ry * 0.3, r * 0.45, ry * 0.45, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // 边缘
+    ctx.strokeStyle = shade(col, -0.15);
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.ellipse(top.sx, top.sy, r, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+function hexToRgbObj(hex) {
+  const h = hex.replace('#', '');
+  return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+}
+
+// 调亮/调暗颜色：amt 正数变亮，负数变暗
+function shade(col, amt) {
+  const r = amt > 0
+    ? Math.round(col.r + (255 - col.r) * amt)
+    : Math.round(col.r * (1 + amt));
+  const g = amt > 0
+    ? Math.round(col.g + (255 - col.g) * amt)
+    : Math.round(col.g * (1 + amt));
+  const b = amt > 0
+    ? Math.round(col.b + (255 - col.b) * amt)
+    : Math.round(col.b * (1 + amt));
+  return rgbToHex(clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255));
+}
+
+// 滑动旋转视角（拖动）
+function bind3DRotate() {
+  const cv = document.getElementById('p3dCanvas');
+  if (!cv) return;
+  let dragging = false, lastX = 0;
+  cv.addEventListener('touchstart', e => { dragging = true; lastX = e.touches[0].clientX; }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const dx = e.touches[0].clientX - lastX;
+    lastX = e.touches[0].clientX;
+    preview3DState.angle = (preview3DState.angle + dx * 0.5 + 360) % 360;
+    draw3D();
+  }, { passive: true });
+  cv.addEventListener('touchend', () => dragging = false);
+  cv.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; });
+  cv.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    preview3DState.angle = (preview3DState.angle + dx * 0.5 + 360) % 360;
+    draw3D();
+  });
+  window.addEventListener('mouseup', () => dragging = false);
+}
+
+function export3D(id) {
+  const cv = document.getElementById('p3dCanvas');
+  cv.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = patterns[id].name + '_3D预览.png';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('3D 预览图已导出', 'success');
+  });
+}
+
+// ============================================
+// 分板切割导出（按 29×29 / 52×52 等标准板切割）
+// ============================================
+function openSplitExport(id) {
+  const p = patterns[id];
+  if (!p) return;
+  const boardSizes = [
+    { n: 29, label: '29×29', sub: '标准小板' },
+    { n: 15, label: '15×15', sub: '迷你板' },
+    { n: 50, label: '50×50', sub: '中板' },
+    { n: 52, label: '52×52', sub: '智能板' }
+  ];
+  const cols = Math.ceil(p.cols / 29), rows = Math.ceil(p.rows / 29);
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">分板切割导出</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="text-sm text-muted mb-3">把大图纸按实体拼豆板尺寸切割成多张，分别打印或拼装，方便多板拼接。</p>
+      <div class="card mb-3" style="text-align:center">
+        <div style="font-weight:600">${p.cols}×${p.rows} 图纸</div>
+        <div class="text-sm text-muted mt-2">按所选板尺寸，将切成 <b id="splitCount" style="color:var(--c-primary)">${cols * rows}</b> 块（${cols}×${rows}）</div>
+      </div>
+      <label class="field-label">板尺寸</label>
+      <div class="preset-grid" id="splitSizeGrid">
+        ${boardSizes.map((s, i) => `<button class="preset-btn ${i === 0 ? 'active' : ''}" data-n="${s.n}" onclick="pickSplitSize(${s.n})">${s.label}<small>${s.sub}</small></button>`).join('')}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-block" onclick="runSplitExport('${id}')">导出分板图纸（多张PNG打包）</button>
+    </div>
+  `);
+  window._splitN = 29;
+}
+
+function pickSplitSize(n) {
+  window._splitN = n;
+  const p = patterns[currentEditPatternId || document.querySelector('[onclick*="openSplitExport"]')];
+  document.querySelectorAll('#splitSizeGrid .preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === n));
+  // 更新块数显示
+  const pat = patterns[currentEditPatternId];
+  if (pat) {
+    const c = Math.ceil(pat.cols / n), r = Math.ceil(pat.rows / n);
+    const el = document.getElementById('splitCount');
+    if (el) el.textContent = c * r;
+  }
+}
+
+function runSplitExport(id) {
+  const p = patterns[id];
+  const n = window._splitN || 29;
+  const colsBlocks = Math.ceil(p.cols / n), rowsBlocks = Math.ceil(p.rows / n);
+  const cellSize = 24;
+  let exported = 0;
+  for (let by = 0; by < rowsBlocks; by++) {
+    for (let bx = 0; bx < colsBlocks; bx++) {
+      const cv = document.createElement('canvas');
+      cv.width = n * cellSize; cv.height = n * cellSize;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const srcX = bx * n + x, srcY = by * n + y;
+          if (srcX >= p.cols || srcY >= p.rows) {
+            // 板外区域画浅灰
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            continue;
+          }
+          const code = p.grid[srcY * p.cols + srcX];
+          if (!code) continue;
+          const c = findColor(p.brand, code);
+          ctx.fillStyle = c ? c.hex : '#ccc';
+          ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        }
+      }
+      // 网格线
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = 1;
+      for (let i = 0; i <= n; i++) {
+        ctx.beginPath(); ctx.moveTo(i * cellSize, 0); ctx.lineTo(i * cellSize, cv.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * cellSize); ctx.lineTo(cv.width, i * cellSize); ctx.stroke();
+      }
+      // 板号水印
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`第 ${by * colsBlocks + bx + 1}/${colsBlocks * rowsBlocks} 块 (行${by + 1}列${bx + 1})`, 10, 24);
+      // 下载
+      const blob = cv.toBlob ? null : null;
+      cv.toBlob(b => {
+        const url = URL.createObjectURL(b);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${p.name}_分板_${by * colsBlocks + bx + 1}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        exported++;
+      });
+    }
+  }
+  closeModalEl(currentOverlay());
+  toast(`已导出 ${colsBlocks * rowsBlocks} 张分板图纸`, 'success');
+}
+
+// ============================================
+// 蓝牙 BLE 连接智能拼豆板（Web Bluetooth 通用框架）
+// 说明：开源固件（pinbeads 等）实为网页工具，无统一蓝牙协议标准。
+// 此处实现通用开源固件适配：
+//   - 传输层：BLE UART（ffe0/ffe1，HM-10/JDY-31/Bluno 等开源模块的事实标准）
+//   - 协议层：开源 PBP（PinDou Board Protocol）文本协议，见 openBleProtocol()
+// 闭源品牌板（Pixdou 等）协议未公开，无法适配；仅支持刷开源固件的自制板。
+// ============================================
+let bleState = { device: null, server: null, characteristic: null, profileId: 'generic_uart' };
+
+// 固件/传输预设：每种预设对应一组 UUID 和协议格式
+// ffe0/ffe1 是 TI CC254x 系列的通用 BLE UART 服务，被绝大多数开源 BLE 串口模块采用
+const BOARD_PROFILES = [
+  {
+    id: 'generic_uart',
+    name: '通用 BLE 串口板',
+    desc: '开源固件自制板 / HM-10 / JDY-31 / Bluno 等',
+    service: '0000ffe0-0000-1000-8000-00805f9b34fb',
+    char: '0000ffe1-0000-1000-8000-00805f9b34fb',
+    protocol: 'pbp'
+  },
+  {
+    id: 'pixelix',
+    name: 'Pixelix 矩阵屏',
+    desc: 'BlueAndi/Pixelix 开源 ESP32 RGB 矩阵固件',
+    service: '0000ffe0-0000-1000-8000-00805f9b34fb',
+    char: '0000ffe1-0000-1000-8000-00805f9b34fb',
+    protocol: 'pbp'
+  },
+  {
+    id: 'nordic_uart',
+    name: 'Nordic UART (NUS)',
+    desc: 'ESP32 官方 BLE_UART 示例 / nRF 芯片标准',
+    service: '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+    char: '6e400002-b5a3-f393-e0a9-e50e24dcca9e',
+    protocol: 'pbp'
+  },
+  {
+    id: 'custom',
+    name: '自定义 UUID',
+    desc: '手动输入你的板子服务/特征 UUID',
+    service: '',
+    char: '',
+    protocol: 'pbp'
+  }
+];
+
+function isBleSupported() {
+  return !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+}
+
+function getActiveProfile() {
+  const id = bleState.profileId || 'generic_uart';
+  return BOARD_PROFILES.find(p => p.id === id) || BOARD_PROFILES[0];
+}
+
+function openBleConnect(id) {
+  const p = patterns[id] || patterns[currentEditPatternId];
+  if (!p) return;
+  if (!isBleSupported()) {
+    showConfirm('当前环境不支持蓝牙',
+      'Web Bluetooth 仅安卓 Chrome / 本 App 可用，iOS Safari 不支持。\n\n' +
+      '替代方案：导出图纸 PNG，再用板子配套 App 导入。\n\n' +
+      '注：闭源品牌板（Pixdou 等）协议未公开，本功能仅适配刷开源固件的自制板。',
+      () => {}, '知道了');
+    return;
+  }
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">连接智能拼豆板</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="card mb-3" style="text-align:center">
+        <div style="font-weight:600" id="bleStatusText">未连接</div>
+        <div class="text-sm text-muted mt-2" id="bleStatusDesc">选择板子类型后，点"搜索并连接"</div>
+      </div>
+      <label class="field-label">板子/固件类型</label>
+      <div id="bleProfileList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px"></div>
+      <div class="field" id="bleCustomUuids" style="display:none">
+        <label class="field-label">自定义服务 UUID</label>
+        <input class="input mb-2" id="bleService" placeholder="0000xxxx-0000-1000-8000-00805f9b34fb">
+        <label class="field-label">自定义特征 UUID</label>
+        <input class="input" id="bleChar" placeholder="写入图纸数据的特征 UUID">
+      </div>
+      <label class="field-label">下发模式</label>
+      <div class="seg mb-3" id="bleModeSeg">
+        <button class="seg-btn active" data-mode="all" onclick="setBleMode('all')">整图点亮</button>
+        <button class="seg-btn" data-mode="one" onclick="setBleMode('one')">逐色引导</button>
+      </div>
+      <div id="bleOneColorRow" class="field" style="display:none">
+        <label class="field-label">引导色号（拼到哪个色就点亮哪个色）</label>
+        <select class="select" id="bleOneColor"></select>
+      </div>
+      <button class="btn btn-ghost btn-block btn-sm" onclick="openBleProtocol()" style="margin-top:8px">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        查看通信协议（开源固件适配用）
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="flex:1" id="bleConnBtn" onclick="bleConnect()">搜索并连接</button>
+      <button class="btn btn-primary" style="flex:1" id="bleSendBtn" onclick="bleSendPattern('${id}')" disabled>下发图纸</button>
+    </div>
+  `);
+  window._bleMode = 'all';
+  renderBleProfiles();
+  renderBleOneColors(id);
+}
+
+function renderBleProfiles() {
+  const list = document.getElementById('bleProfileList');
+  list.innerHTML = BOARD_PROFILES.map(pf => `
+    <button class="swatch-item" style="align-items:flex-start;padding:12px;${bleState.profileId === pf.id ? 'border-color:var(--c-primary);box-shadow:0 0 0 2px var(--c-primary)' : ''}" onclick="pickBleProfile('${pf.id}')">
+      <div style="width:32px;height:32px;border-radius:8px;background:var(--c-primary-bg);display:grid;place-items:center;flex-shrink:0">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--c-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+      </div>
+      <div class="flex-1">
+        <div style="font-weight:600">${esc(pf.name)}</div>
+        <div class="text-xs text-muted">${esc(pf.desc)}</div>
+      </div>
+    </button>
+  `).join('');
+}
+
+function pickBleProfile(id) {
+  bleState.profileId = id;
+  const pf = getActiveProfile();
+  document.getElementById('bleCustomUuids').style.display = (id === 'custom') ? 'block' : 'none';
+  if (id !== 'custom' && pf.service) {
+    document.getElementById('bleService') && (document.getElementById('bleService').value = pf.service);
+    document.getElementById('bleChar') && (document.getElementById('bleChar').value = pf.char);
+  }
+  renderBleProfiles();
+}
+
+function setBleMode(mode) {
+  window._bleMode = mode;
+  document.querySelectorAll('#bleModeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.getElementById('bleOneColorRow').style.display = (mode === 'one') ? 'block' : 'none';
+}
+
+function renderBleOneColors(id) {
+  const p = patterns[id];
+  const usage = countUsage(p);
+  const codes = Object.keys(usage).sort((a, b) => usage[b] - usage[a]);
+  const sel = document.getElementById('bleOneColor');
+  sel.innerHTML = codes.map((code, i) => {
+    const c = findColor(p.brand, code);
+    return `<option value="${esc(code)}">${esc(code)} ${esc(c ? c.name : '')} (${usage[code]}颗)</option>`;
+  }).join('');
+}
+
+async function bleConnect() {
+  const pf = getActiveProfile();
+  let serviceId = pf.service, charId = pf.char;
+  if (pf.id === 'custom') {
+    serviceId = document.getElementById('bleService').value.trim();
+    charId = document.getElementById('bleChar').value.trim();
+  }
+  if (!serviceId || !charId) { toast('请填写服务/特征 UUID', 'warn'); return; }
+  try {
+    document.getElementById('bleStatusText').textContent = '搜索中…';
+    document.getElementById('bleStatusDesc').textContent = '在手机弹窗里选择你的拼豆板';
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [serviceId]
+    });
+    bleState.device = device;
+    document.getElementById('bleStatusText').textContent = '连接中…';
+    const server = await device.gatt.connect();
+    bleState.server = server;
+    const service = await server.getPrimaryService(serviceId);
+    const characteristic = await service.getCharacteristic(charId);
+    bleState.characteristic = characteristic;
+    document.getElementById('bleStatusText').textContent = '已连接：' + (device.name || '未知设备');
+    document.getElementById('bleStatusDesc').textContent = '可以下发图纸了';
+    document.getElementById('bleSendBtn').disabled = false;
+    document.getElementById('bleConnBtn').textContent = '重新搜索';
+    toast('蓝牙已连接', 'success');
+  } catch (e) {
+    document.getElementById('bleStatusText').textContent = '连接失败';
+    document.getElementById('bleStatusDesc').textContent = (e.message || e) + (e.name === 'NotFoundError' ? '（已取消）' : '');
+    if (e.name !== 'NotFoundError') toast('蓝牙连接失败：' + (e.message || e), 'error');
+  }
+}
+
+// PBP（PinDou Board Protocol）开源协议——文本格式，便于调试和固件解析
+// 整图点亮：
+//   PBP1\n                 协议头
+//   S:<cols>,<rows>\n      尺寸
+//   P:<index>,<r>,<g>,<b>\n  逐像素（index=y*cols+x），空格不发送
+//   E\n                    结束
+// 逐色引导：
+//   PBP1\n
+//   S:<cols>,<rows>\n
+//   H:<r>,<g>,<b>,<index>,<index>,...\n  仅点亮该色所有位置
+//   E\n
+async function bleSendPattern(id) {
+  if (!bleState.characteristic) { toast('请先连接设备', 'warn'); return; }
+  const p = patterns[id];
+  const mode = window._bleMode || 'all';
+  const enc = new TextEncoder();
+  // BLE 单次写入上限约 20 字节（默认 MTU），分块发送
+  const sendChunked = async (text) => {
+    const bytes = enc.encode(text);
+    for (let i = 0; i < bytes.length; i += 20) {
+      await bleState.characteristic.writeValueWithoutResponse(bytes.slice(i, i + 20));
+    }
+  };
+  try {
+    document.getElementById('bleStatusDesc').textContent = '下发中…';
+    await sendChunked('PBP1\n');
+    await sendChunked(`S:${p.cols},${p.rows}\n`);
+
+    if (mode === 'one') {
+      const code = document.getElementById('bleOneColor').value;
+      const c = findColor(p.brand, code);
+      const positions = [];
+      for (let i = 0; i < p.grid.length; i++) {
+        if (p.grid[i] === code) positions.push(i);
+      }
+      const r = c ? c.r : 128, g = c ? c.g : 128, b = c ? c.b : 128;
+      await sendChunked(`H:${r},${g},${b},${positions.join(',')}\n`);
+    } else {
+      // 整图：逐像素发送
+      for (let i = 0; i < p.grid.length; i++) {
+        const code = p.grid[i];
+        if (!code) continue;
+        const c = findColor(p.brand, code);
+        if (!c) continue;
+        await sendChunked(`P:${i},${c.r},${c.g},${c.b}\n`);
+      }
+    }
+    await sendChunked('E\n');
+    document.getElementById('bleStatusDesc').textContent = '已下发，板子应已点亮';
+    toast(mode === 'one' ? '已点亮所选色号位置' : '整图已下发到拼豆板', 'success');
+  } catch (e) {
+    document.getElementById('bleStatusDesc').textContent = '下发失败';
+    toast('下发失败：' + (e.message || e), 'error');
+  }
+}
+
+// 协议说明文档
+function openBleProtocol() {
+  openModal(`
+    <div class="modal-header"><div class="modal-title">开源通信协议 PBP</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="text-sm">本 App 采用开源 <b>PBP（PinDou Board Protocol）</b> 文本协议，通过蓝牙串口下发。刷开源固件的自制板可解析此协议点亮 LED。</p>
+      <div class="section-head"><h2>传输层</h2></div>
+      <p class="text-sm text-muted">默认 BLE UART 服务 <code>0xFFE0</code> / 特征 <code>0xFFE1</code>（HM-10/JDY-31/Bluno 通用）。Nordic 芯片用 NUS。固件需实现一个可写特征接收数据。</p>
+      <div class="section-head"><h2>数据格式（每行一条，UTF-8 文本，\\n 结尾）</h2></div>
+      <pre style="background:var(--n-100);padding:12px;border-radius:8px;font-size:12px;overflow-x:auto">PBP1                  协议头
+S:29,29               尺寸 宽,高
+P:0,255,255,255       像素 序号,R,G,B
+P:1,203,53,49         序号 = y*宽 + x
+...
+H:255,0,0,5,12,33     （逐色模式）仅点亮色 R,G,B 的这些序号
+E                     结束</pre>
+      <div class="section-head"><h2>固件适配要点</h2></div>
+      <p class="text-sm text-muted">1. 累积接收字节，按 \\n 拆行<br>2. 解析 P/S/H/E 开头<br>3. P 行把 LED[index] 设为该 RGB<br>4. 单次写入≤20字节，需拼接分块</p>
+      <div class="section-head"><h2>关于闭源品牌板</h2></div>
+      <p class="text-xs text-muted">Pixdou / smART Pixelator 等品牌板的蓝牙协议是商业机密，未公开。本功能<b>无法适配</b>这些板子。它们需用各自官方 App 导入图纸（本 App 支持导出 PNG 供导入）。</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-block" onclick="closeModalEl(currentOverlay())">明白了</button>
+    </div>
+  `);
+}
+
+// 库存录入入口（FAB 在库存页 → 这里改成库存页顶部按钮触发，但 FAB 在图纸页。
+// 库存页用统计区下方的浮动入口；这里提供全局 addInventory 函数）
+function addInventoryEntry() {
+  openInventoryAdd();
+}
+
+function openInventoryAdd() {
+  const overlay = openModal(`
+    <div class="modal-header">
+      <div class="modal-title">录入库存</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary btn-block btn-lg" onclick="closeModalEl(currentOverlay()); openSetAdd()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        套装录入（按色数一键导入）
+      </button>
+      <p class="text-sm text-muted" style="margin-top:-4px">适合新手，72/96/144/221/295 色套装模板</p>
+      <button class="btn btn-secondary btn-block" onclick="closeModalEl(currentOverlay()); openManualAdd()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        手动录入（逐个添加色号）
+      </button>
+      <button class="btn btn-secondary btn-block" onclick="closeModalEl(currentOverlay()); openSmartAdd()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+        智能录入（粘贴文本/CSV）
+      </button>
+    </div>
+  `);
+}
+
+// 套装录入
+function openSetAdd() {
+  const sets = [
+    { n: 72, label: '72 色', sub: '入门套装' },
+    { n: 96, label: '96 色', sub: '常用套装' },
+    { n: 144, label: '144 色', sub: '进阶套装' },
+    { n: 221, label: '221 色', sub: '大套装' },
+    { n: 295, label: '295 色', sub: '全色套装' }
+  ];
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">套装录入</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">品牌</label>
+        <select class="select" id="setBrand">
+          ${Object.values(BRANDS).map(b => `<option value="${b.id}" ${b.id === config.defaultBrand ? 'selected' : ''}>${esc(b.name)} (${b.colors.length}色)</option>`).join('')}
+        </select>
+      </div>
+      <label class="field-label">选择套装（将导入前 N 个色号）</label>
+      <div class="preset-grid">
+        ${sets.map((s, i) => `<button class="preset-btn" onclick="confirmSetAdd(${s.n})" ${i > 1 ? 'disabled style="opacity:.5"' : ''}>${s.label}<small>${s.sub}</small></button>`).join('')}
+      </div>
+      <div class="field mt-3">
+        <label class="field-label">每色数量</label>
+        <input type="number" class="input" id="setQty" value="100" min="1">
+      </div>
+      <p class="text-xs text-muted mt-2">套装色数超过品牌库时会自动取全部色号。套装色号按品牌色卡顺序导入。</p>
+    </div>
+  `);
+}
+
+function confirmSetAdd(n) {
+  const brand = document.getElementById('setBrand').value;
+  const qty = Number(document.getElementById('setQty').value) || 100;
+  const colors = BRANDS[brand].colors.slice(0, n);
+  colors.forEach(c => {
+    const key = brand + ':' + c.code;
+    if (inventory[key]) inventory[key].qty += qty;
+    else inventory[key] = { brand, code: c.code, qty, threshold: 10 };
+  });
+  saveInventory();
+  closeModalEl(currentOverlay());
+  switchPage('inventory');
+  toast(`已导入 ${colors.length} 种色号，每色 ${qty} 颗`, 'success');
+}
+
+// 手动录入
+function openManualAdd() {
+  const brand = config.defaultBrand;
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">手动录入</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">品牌</label>
+        <select class="select" id="manualBrand" onchange="renderManualPicker()">
+          ${Object.values(BRANDS).map(b => `<option value="${b.id}" ${b.id === brand ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">搜索色号</label>
+        <input class="input" id="manualSearch" placeholder="输入色号或颜色名" oninput="renderManualPicker()">
+      </div>
+      <div id="manualPicker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:50vh;overflow-y:auto"></div>
+    </div>
+  `);
+  renderManualPicker();
+}
+
+let manualSelected = [];
+function renderManualPicker() {
+  const brand = document.getElementById('manualBrand').value;
+  const kw = (document.getElementById('manualSearch').value || '').trim().toLowerCase();
+  const box = document.getElementById('manualPicker');
+  box.innerHTML = BRANDS[brand].colors
+    .filter(c => !kw || c.code.toLowerCase().includes(kw) || c.name.toLowerCase().includes(kw))
+    .map(c => {
+      const key = brand + ':' + c.code;
+      const has = inventory[key];
+      return `
+        <button class="swatch-item" style="flex-direction:column;text-align:center;padding:8px;${has ? 'border-color:var(--s-need)' : ''}" onclick="manualPick('${esc(brand)}','${esc(c.code)}')">
+          <div class="color-dot" style="background:${c.hex};width:32px;height:32px;margin-bottom:4px"></div>
+          <div class="text-xs" style="font-weight:600">${esc(c.code)}</div>
+          <div class="text-xs text-muted" style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</div>
+          ${has ? `<div class="text-xs" style="color:var(--s-need);font-weight:600">${has.qty}</div>` : ''}
+        </button>`;
+    }).join('');
+}
+
+function manualPick(brand, code) {
+  const key = brand + ':' + code;
+  const cur = inventory[key] ? inventory[key].qty : 0;
+  const c = findColor(brand, code);
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">${esc(code)} ${esc(c.name)}</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="color-dot" style="background:${c.hex};width:40px;height:40px"></div>
+        <div><div style="font-weight:600">${esc(code)} · ${esc(c.name)}</div><div class="text-sm text-muted">${esc(BRANDS[brand].name)} · 当前库存 ${cur}</div></div>
+      </div>
+      <div class="field">
+        <label class="field-label">数量</label>
+        <input type="number" class="input" id="manualQty" value="${cur || 100}" min="0">
+      </div>
+      <div class="field">
+        <label class="field-label">不足预警阈值</label>
+        <input type="number" class="input" id="manualThreshold" value="${inventory[key] ? inventory[key].threshold : 10}" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      ${inventory[key] ? `<button class="btn btn-danger" onclick="removeInventory('${esc(brand)}','${esc(code)}')">删除</button>` : ''}
+      <button class="btn btn-primary" style="flex:1" onclick="saveManualPick('${esc(brand)}','${esc(code)}')">保存</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('manualQty').focus(), 100);
+}
+
+function saveManualPick(brand, code) {
+  const qty = Number(document.getElementById('manualQty').value) || 0;
+  const threshold = Number(document.getElementById('manualThreshold').value) || 0;
+  const key = brand + ':' + code;
+  inventory[key] = { brand, code, qty, threshold };
+  saveInventory();
+  // 关闭两层（当前弹窗 + 手动选择弹窗）
+  closeModalEl(currentOverlay());
+  if (document.querySelector('.modal-overlay')) closeModalEl(currentOverlay());
+  renderInventory();
+  toast('已保存', 'success');
+}
+
+function removeInventory(brand, code) {
+  showConfirm('删除色号', `确定从库存删除 ${code} 吗？`, () => {
+    delete inventory[brand + ':' + code];
+    saveInventory();
+    closeModalEl(currentOverlay());
+    if (document.querySelector('.modal-overlay')) closeModalEl(currentOverlay());
+    renderInventory();
+    toast('已删除', 'success');
+  }, '删除');
+}
+
+// 编辑已有库存项
+function editInventoryItem(brand, code) { manualPick(brand, code); }
+
+// 智能录入：解析粘贴的文本（支持 "色号 数量" 或 CSV）
+function openSmartAdd() {
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">智能录入</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">品牌</label>
+        <select class="select" id="smartBrand">
+          ${Object.values(BRANDS).map(b => `<option value="${b.id}" ${b.id === config.defaultBrand ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">粘贴文本（每行一个，格式：色号 数量）</label>
+        <textarea class="textarea" id="smartText" placeholder="例如：&#10;S-01 200&#10;S-05 150&#10;S-13 300"></textarea>
+      </div>
+      <div class="text-xs text-muted">支持空格、逗号、制表符分隔；色号需与品牌色卡一致。识别到的行将累加到库存。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-block" onclick="runSmartAdd()">解析并导入</button>
+    </div>
+  `);
+}
+
+function runSmartAdd() {
+  const brand = document.getElementById('smartBrand').value;
+  const text = document.getElementById('smartText').value;
+  const validCodes = new Set(BRANDS[brand].colors.map(c => c.code));
+  const lines = text.split(/[\n\r]+/);
+  let ok = 0, fail = 0;
+  lines.forEach(line => {
+    line = line.trim();
+    if (!line) return;
+    // 分割：取第一段为色号，最后一个数字为数量
+    const parts = line.split(/[\s,，\t]+/).filter(Boolean);
+    if (parts.length < 1) return;
+    let code = parts[0].toUpperCase();
+    let qty = 100;
+    // 找最后一个数字段作为数量
+    for (let i = parts.length - 1; i >= 1; i--) {
+      const n = Number(parts[i]);
+      if (!isNaN(n)) { qty = n; break; }
+    }
+    // 色号标准化（artkal S-xx 兼容 SXX）
+    if (!validCodes.has(code)) {
+      const m = code.match(/^S-?(\d+)$/i);
+      if (m) code = 'S-' + m[1].padStart(2, '0');
+    }
+    if (validCodes.has(code)) {
+      const key = brand + ':' + code;
+      if (inventory[key]) inventory[key].qty += qty;
+      else inventory[key] = { brand, code, qty, threshold: 10 };
+      ok++;
+    } else {
+      fail++;
+    }
+  });
+  saveInventory();
+  closeModalEl(currentOverlay());
+  switchPage('inventory');
+  toast(`导入 ${ok} 项${fail ? '，' + fail + ' 项未识别' : ''}`, ok ? 'success' : 'warn');
+}
+
+// ============================================
+// 作品详情
+// ============================================
+function openWorkDetail(id) {
+  const w = works[id];
+  if (!w) return;
+  const usage = countUsage(w);
+  const overlay = openModal(`
+    <div class="modal-header"><div class="modal-title">${esc(w.name)}</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="canvas-wrap mb-3" style="padding:12px">${w.thumb ? `<img src="${w.thumb}" style="max-width:100%;max-height:240px">` : ''}</div>
+      <div class="text-sm text-muted" style="text-align:center">${w.cols}×${w.rows} · ${esc(BRANDS[w.brand].name)} · ${Object.keys(usage).length} 色 · 共 ${Object.values(usage).reduce((a,b)=>a+b,0)} 颗</div>
+      <div class="text-xs text-muted mt-2" style="text-align:center">归档于 ${esc(new Date(w.createdAt).toLocaleString('zh-CN'))}</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="recreateFromWork('${id}')">还原为图纸</button>
+      <button class="btn btn-danger" onclick="deleteWork('${id}')">删除</button>
+    </div>
+  `);
+}
+
+function deleteWork(id) {
+  showConfirm('删除作品', '确定删除这件作品吗？', () => {
+    delete works[id];
+    saveWorks();
+    closeModalEl(currentOverlay());
+    renderWorks();
+    toast('已删除', 'success');
+  }, '删除');
+}
+
+function recreateFromWork(id) {
+  const w = works[id];
+  const p = newPattern({ name: w.name + '（副本）', brand: w.brand, cols: w.cols, rows: w.rows, grid: w.grid.slice(), source: 'create' });
+  p.thumb = patternToThumb(p);
+  patterns[p.id] = p;
+  savePatterns();
+  closeModalEl(currentOverlay());
+  toast('已还原为图纸', 'success');
+  switchPage('patterns');
+}
+
+// ============================================
+// 初始化
+// ============================================
+function init() {
+  switchPage('inventory');
+
+  // 多标签页同步
+  window.addEventListener('storage', e => {
+    if (e.key === STORAGE_KEYS.inventory) { inventory = migrateInventory(loadJSON(STORAGE_KEYS.inventory, {})); if (currentPage === 'inventory') renderInventory(); }
+    if (e.key === STORAGE_KEYS.patterns) { patterns = migratePatterns(loadJSON(STORAGE_KEYS.patterns, {})); if (currentPage === 'patterns') renderPatterns(); }
+    if (e.key === STORAGE_KEYS.works) { works = loadJSON(STORAGE_KEYS.works, {}); if (currentPage === 'works') renderWorks(); }
+  });
+  // 双重存盘
+  window.addEventListener('beforeunload', () => { saveInventory(); savePatterns(); saveWorks(); saveConfig(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { saveInventory(); savePatterns(); saveWorks(); saveConfig(); } });
+}
+
+// 动态 FAB：根据当前页执行不同动作
+function onFabDynamic() {
+  if (currentPage === 'inventory') openInventoryAdd();
+  else if (currentPage === 'patterns') openPatternCreate();
+  else switchPage('patterns');  // 作品/我的页点 + 跳到图纸页
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>
