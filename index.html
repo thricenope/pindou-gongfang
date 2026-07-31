@@ -2051,7 +2051,7 @@ function openPatternMenu(id) {
       </button>
       <button class="btn btn-secondary btn-block" onclick="openBleConnect('${id}')">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
-        蓝牙下发到智能板
+        蓝牙下发到智能板${bleButtonHint()}
       </button>
       <button class="btn btn-danger btn-block" onclick="deletePattern('${id}')">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
@@ -3242,19 +3242,55 @@ function isBleSupported() {
   return !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
 }
 
+// 检测具体运行环境，用于给用户精确的提示
+function detectBleEnv() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(ua);
+  const isFirefox = /firefox|fxios/i.test(ua);
+  const isChrome = /chrome|crios|chromium/i.test(ua) && !/edg/i.test(ua);
+  const isEdge = /edg/i.test(ua);
+  const isAndroid = /android/i.test(ua);
+  const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  if (window.Capacitor && window.Capacitor.isNative) return { supported: true, env: '本 App（安卓）' };
+  if (isIOS) return { supported: false, env: 'iPhone/iPad Safari', advice: 'safari' };
+  if (isFirefox) return { supported: false, env: 'Firefox', advice: 'firefox' };
+  if ((isChrome || isEdge) && !isIOS) return { supported: true, env: isEdge ? 'Edge' : 'Chrome' };
+  return { supported: isBleSupported(), env: '当前浏览器', advice: isBleSupported() ? '' : 'unknown' };
+}
+
 function getActiveProfile() {
   const id = bleState.profileId || 'generic_uart';
   return BOARD_PROFILES.find(p => p.id === id) || BOARD_PROFILES[0];
 }
 
+// 蓝牙按钮上的环境提示后缀：不支持时在按钮文字后标注
+function bleButtonHint() {
+  const env = detectBleEnv();
+  if (env.supported) return '';
+  return '<span style="color:var(--s-warn);font-size:12px;margin-left:4px">（' + esc(env.env) + '不支持）</span>';
+}
+
 function openBleConnect(id) {
   const p = patterns[id] || patterns[currentEditPatternId];
   if (!p) return;
-  if (!isBleSupported()) {
-    showConfirm('当前环境不支持蓝牙',
-      'Web Bluetooth 仅安卓 Chrome / 本 App 可用，iOS Safari 不支持。\n\n' +
-      '替代方案：导出图纸 PNG，再用板子配套 App 导入。\n\n' +
-      '注：闭源品牌板（Pixdou 等）协议未公开，本功能仅适配刷开源固件的自制板。',
+  const env = detectBleEnv();
+  if (!env.supported) {
+    // 按具体环境给出针对性建议
+    let reason = '', solutions = '';
+    if (env.advice === 'safari') {
+      reason = 'iPhone/iPad 的 Safari 不支持 Web Bluetooth（Apple 至今未支持）。';
+      solutions = '可选方案：\n• 安卓手机用 Chrome 打开本网页，或安装本 App 的 APK\n• iPhone 装「Bluefy」App（App Store 的 Web BLE 浏览器），在里面打开本网页\n• 导出图纸 PNG，用板子官方 App 导入';
+    } else if (env.advice === 'firefox') {
+      reason = 'Firefox 不支持 Web Bluetooth。';
+      solutions = '请改用 Chrome 或 Edge 浏览器打开本网页。';
+    } else {
+      reason = '当前浏览器不支持 Web Bluetooth。';
+      solutions = '请用 Chrome / Edge 打开，或安装本 App 的 APK。';
+    }
+    showConfirm('此浏览器无法使用蓝牙',
+      '环境：' + env.env + '\n\n' + reason + '\n\n' + solutions +
+      '\n\n注：闭源品牌板（Pixdou 等）协议未公开，本功能仅适配刷开源固件的自制板。',
       () => {}, '知道了');
     return;
   }
