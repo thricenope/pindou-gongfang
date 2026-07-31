@@ -3229,6 +3229,14 @@ const BOARD_PROFILES = [
     protocol: 'pbp'
   },
   {
+    id: 'xiaomu',
+    name: '小目拼豆板',
+    desc: '小目拼豆微信小程序配套板（协议待逆向）',
+    service: '',
+    char: '',
+    protocol: 'pending'   // 待适配：拿到真实 UUID + 数据格式后填入并改协议实现
+  },
+  {
     id: 'custom',
     name: '自定义 UUID',
     desc: '手动输入你的板子服务/特征 UUID',
@@ -3359,6 +3367,48 @@ function pickBleProfile(id) {
     document.getElementById('bleChar') && (document.getElementById('bleChar').value = pf.char);
   }
   renderBleProfiles();
+  // 待适配协议（如小目拼豆，协议未逆向）：给出说明并禁用连接
+  const connBtn = document.getElementById('bleConnBtn');
+  if (pf.protocol === 'pending') {
+    document.getElementById('bleStatusText').textContent = '该板型协议待适配';
+    document.getElementById('bleStatusDesc').textContent = '见下方说明';
+    if (connBtn) connBtn.disabled = true;
+    openBlePendingProfile(pf);
+  } else {
+    if (connBtn) connBtn.disabled = false;
+  }
+}
+
+// 待适配板型说明（协议需逆向）
+function openBlePendingProfile(pf) {
+  openModal(`
+    <div class="modal-header"><div class="modal-title">${esc(pf.name)} — 协议待适配</div>
+      <button class="icon-btn" onclick="closeModalEl(currentOverlay())"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="card mb-3" style="background:var(--s-warn-bg);border-color:var(--s-warn)">
+        <div style="font-weight:600;color:#b45309">这个板子的蓝牙协议还没接入</div>
+        <div class="text-sm mt-2">${esc(pf.desc)}</div>
+      </div>
+      <p class="text-sm">本 App 发送的是开源 <b>PBP 协议</b>，但「${esc(pf.name)}」用的是它自己的私有协议，两者对不上，所以现在连上也下发不了。</p>
+      <div class="section-head"><h2>要接入需要 3 样东西</h2></div>
+      <p class="text-sm text-muted">
+        ① <b>Service UUID</b> 和 <b>Characteristic UUID</b><br>
+        ② 下发图纸的<b>数据格式</b>（字节怎么排）<br>
+        ③ 板子<b>分辨率</b>和灯号映射
+      </p>
+      <div class="section-head"><h2>怎么拿到</h2></div>
+      <p class="text-sm text-muted">
+        • 用 <b>nRF Connect</b>(手机App)扫描板子，能看到 UUID<br>
+        • 解包它的<b>配套小程序/APP</b>源码，搜 writeBLECharacteristicValue，能看到 UUID 和数据格式<br>
+        • 或联系厂家要开发文档
+      </p>
+      <p class="text-sm mt-3">拿到后告诉我，我把它做成一个适配器填进来，就能用了。</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-block" onclick="closeModalEl(currentOverlay())">知道了</button>
+    </div>
+  `);
 }
 
 function setBleMode(mode) {
